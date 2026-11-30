@@ -51,6 +51,47 @@ Le `body` utilise `--mat-sys-surface`, `--mat-sys-on-surface` et `--mat-sys-body
 
 Mixins Sass « rôle de couleur appliqué à un composant Material » (`roles.checkbox(secondary)`, `roles.button(error)`…), partagés par les pages de composants. Ce n'est pas une feuille globale : rien n'est émis tant qu'une page ne l'inclut pas. Il est résolu par `stylePreprocessorOptions.includePaths: ["src/styles"]` (`angular.json`), donc `@use 'roles';` suffit dans un `styles:` inline. Les classes `.secondaire`, `.tertiaire`, `.erreur` restent propres à chaque page. Les mixins par rôle acceptent aussi `custom` (variables `--r-f`, `--r-sf`, `--r-c`, `--r-sc` posées par `ColorFamilyScope`) pour les familles `--app-color-*` du design system. Voir [ajouter-un-composant.md](ajouter-un-composant.md) §5.
 
+## Surcharges Angular Material `src/styles/material-angular/`
+
+Un fichier par composant Material officiel (pour l'instant `button.scss`), à côté de `themes-app/` dont il utilise les variables (`--mat-sys-*`). Chaque fichier expose un mixin `theme()` écrit avec les mixins `mat.<composant>-overrides` (noms de jetons validés à la compilation) ; `styles.scss` l'inclut dans le bloc des thèmes du design system (`html.theme-app*`, `html.theme-importe`), donc les thèmes Angular Material prédéfinis ne sont pas touchés. Les règles sont dans la couche CSS `material-angular` : une surcharge hors couche (classe de page, rôle de couleur `.secondaire`) garde toujours la main.
+
+| Fichier | Surcharge | Source |
+|---|---|---|
+| `button.scss` | Les cinq types, les états, les trois tailles et le contour de Figma, par jetons `mat.button-overrides` (tableau ci-dessous) | Figma « Button 2 » |
+
+**Bouton : correspondance avec Figma.** Aucun sélecteur sur une classe interne de Material : attribut `matButton`, pseudo-classes natives, `aria-disabled` et classes `app-button-*` posées par le template. Le préfixe `app` est la variable Sass `$prefixe` de `button.scss` : il sert aux classes (`app-button-large`) **et** aux variables du design system (`--app-color-neutral-0`), jamais aux `--mat-*`. Il doit correspondre à celui des variables générées par `npm run themes` ; le changer (`@use '…/button' with ($prefixe: '…')` dans `styles.scss`) oblige à renommer les classes écrites à la main dans les templates et les stories. L'attribut `matButton` doit être écrit en dur (`matButton="filled"`) : avec une liaison `[matButton]="…"` il n'est pas rendu dans le DOM et la surcharge ne s'applique pas.
+
+| Figma | Template |
+|---|---|
+| Type=Primary | `matButton="filled"` |
+| Type=Secondary | `matButton="tonal"` |
+| Type=Tertiary | `matButton="filled" class="app-button-tertiary"` |
+| Type=Tertiary Light | `matButton="tonal" class="app-button-tertiary-light"` |
+| Type=Delete | `matButton="filled" class="app-button-delete"` |
+| Size=SMALL / MEDIUM / LARGE | `app-button-small` (32 px) / **aucune classe** (40 px : Medium est la taille par défaut des variantes `filled` et `tonal`) / `app-button-large` (48 px) |
+| Outline=Leading | `app-button-outline` (Primary, Tertiary, Delete ; sans effet pour Secondary, identique au repos dans Figma, et pour Tertiary Light, sans variante) |
+| State=Disabled | `disabled` ou `disabledInteractive` : fond `on-surface` à 10 %, texte `outline` |
+| State=Hovered | automatique : fond et texte du type (Primary : fond `inverse-primary`) ; avec contour, le trait disparaît |
+| State=Pressed / Focused | identiques au repos dans Figma : la couche d'état de Material (10 % / 12 %) et son anneau de focus restent |
+| Icon, Text Label | contenu (`<mat-icon>`, texte) ; l'icône prend 14 / 16 / 20 px selon la taille |
+
+Les jetons (hauteur, marges, décalage de l'icône, typographie `label-small` / `label-medium` / `label-large`) viennent de la maquette. Medium est posé comme défaut sur `html` (marge 16 px, espace icône-texte 4 px, `label-medium`, icône 16 px ; Material : 24 px, 8 px, `label-large`, 18 px) : **tous** les boutons `filled` et `tonal` des thèmes du design system suivent Medium sans classe ; `elevated`, `outlined` et texte, ainsi que les thèmes Angular Material prédéfinis, gardent le rendu Material. La hauteur par défaut n'est pas fixée (elle suit la densité du thème : 40 px en densité 0) ; seules les classes `app-button-small` et `app-button-large` la fixent. La taille de l'icône est la seule propriété posée directement (sur `mat-icon`, hors couche : Material la règle hors couche). La largeur minimale de 64 px de Material est conservée : un petit bouton au libellé court fait 64 px de large au lieu de 62 px dans Figma. Material anime le trait du contour (280 ms) quand il disparaît au survol.
+
+**Limite connue : contrastes de la maquette.** Les jetons liés dans Figma (texte `on-*` sur le fond du type) ne garantissent pas 4,5 : 1 hors du thème Standard clair. Mesuré dans le navigateur, paires fond / texte, 4 familles, clair et sombre :
+
+| Thème | Paires sous 4,5 : 1 |
+|---|---|
+| Standard clair | aucune (désactivé 3,4 : 1, exempté) |
+| Standard sombre | Secondary survol 1,3 ; Tertiary contour 1,4 ; Tertiary Light repos 1,5 et survol 1,4 |
+| Contraste moyen clair (défaut) | Primary survol 1,4 ; Primary contour 1,0 ; Tertiary contour 1,1 ; Tertiary Light repos 1,8 |
+| Contraste moyen sombre | Primary survol 2,7 ; Secondary survol 1,6 ; Tertiary contour 1,1 ; Tertiary Light repos 2,5 et survol 1,7 |
+| Contraste élevé clair | Primary survol 1,3 ; Primary contour 1,0 ; Secondary survol 1,8 ; Tertiary contour 1,1 ; Tertiary Light survol 1,8 |
+| Contraste élevé sombre | Primary survol 2,2 ; Tertiary contour 1,1 |
+| Monochrome clair | Primary survol 1,7 ; Primary contour 1,0 ; Tertiary contour 1,0 ; Tertiary Light repos 1,3 (désactivé 3,7 : 1, exempté) |
+| Monochrome sombre | Primary survol 1,8 ; Secondary survol 1,7 ; Tertiary contour 1,1 ; Tertiary Light repos 1,9 et survol 1,7 |
+
+Delete + Outline : Figma lie fond, trait et texte à `error` (texte invisible) ; la surcharge garde l'intention probable (fond transparent). Ce sont des décisions de design à prendre avec le designer avant de généraliser. Vérification dans Storybook : « Composants / Bouton » (`Playground` avec contrôles, `Tous les types`, `Primaire survol`). Hovered, Pressed et Focused ne se forcent pas dans Storybook : survoler, cliquer ou tabuler.
+
 ## Combinaisons
 
 | Axe | Valeurs | Classe sur `<html>` |

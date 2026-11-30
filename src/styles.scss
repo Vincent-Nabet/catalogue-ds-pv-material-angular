@@ -5,6 +5,7 @@
 @use 'sass:list';
 @use '@angular/material' as mat;
 @use './styles/themes-app/themes-app';
+@use './styles/material-angular/button' as material-button;
 
 $themes: (
   "azur": (
@@ -72,6 +73,12 @@ $selecteurs-themes-app: 'html.theme-importe';
 }
 #{$selecteurs-themes-app} {
   @include themes-app.theme();
+}
+
+// Surcharges des composants Angular Material propres au design system (un fichier par composant) ; `:is()`
+// évite de répéter chaque règle pour chacune des classes de thème.
+:is(#{$selecteurs-themes-app}) {
+  @include material-button.theme();
 }
 
 @for $i from 0 through 4 {
