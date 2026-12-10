@@ -10,9 +10,7 @@ import preview from '../preview';
  */
 const meta = preview.meta({
   title: 'Boutons et indicateurs/Boutons/FAB',
-  // `component` retiré : avec lui, le serveur de snippets de Storybook 11 affiche « Incomplete snippet » sous chaque exemple
-  // (statut standalone de MatFabButton non détecté, contrôles qui ne sont pas des entrées). Pour revenir en arrière : décommenter.
-  // component: MatFabButton,
+  component: MatFabButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatFabButton, MatMiniFabButton, MatIcon] })],
   // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatFabButton.
@@ -76,14 +74,29 @@ export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
-        code: COLORS.flatMap((color) => {
-          const cls = color ? ` class="${color}"` : '';
-          return [
-            `<button matFab${cls} aria-label="Modifier"><mat-icon>edit</mat-icon></button>`,
-            `<button matMiniFab${cls} aria-label="Modifier"><mat-icon>edit</mat-icon></button>`,
-            `<button matFab extended${cls}><mat-icon>edit</mat-icon>Modifier</button>`,
-          ];
-        }).join('\n'),
+        // Littéral (et non construit depuis COLORS) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur COLORS.
+        code: `<button matFab aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matMiniFab aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matFab extended><mat-icon>edit</mat-icon>Modifier</button>
+<button matFab class="secondary" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matMiniFab class="secondary" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matFab extended class="secondary"><mat-icon>edit</mat-icon>Modifier</button>
+<button matFab class="tertiary" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matMiniFab class="tertiary" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matFab extended class="tertiary"><mat-icon>edit</mat-icon>Modifier</button>
+<button matFab class="error" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matMiniFab class="error" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matFab extended class="error"><mat-icon>edit</mat-icon>Modifier</button>
+<button matFab class="success" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matMiniFab class="success" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matFab extended class="success"><mat-icon>edit</mat-icon>Modifier</button>
+<button matFab class="info" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matMiniFab class="info" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matFab extended class="info"><mat-icon>edit</mat-icon>Modifier</button>
+<button matFab class="warning" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matMiniFab class="warning" aria-label="Modifier"><mat-icon>edit</mat-icon></button>
+<button matFab extended class="warning"><mat-icon>edit</mat-icon>Modifier</button>`,
       },
     },
   },

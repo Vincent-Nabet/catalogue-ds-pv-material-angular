@@ -10,9 +10,7 @@ import preview from '../preview';
  */
 const meta = preview.meta({
   title: 'Boutons et indicateurs/Boutons/Bouton',
-  // `component` retiré : avec lui, le serveur de snippets de Storybook 11 affiche « Incomplete snippet » sous chaque exemple
-  // (statut standalone de MatButton non détecté, contrôles qui ne sont pas des entrées). Pour revenir en arrière : décommenter.
-  // component: MatButton,
+  component: MatButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatButton, MatIcon] })],
   // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatButton.
@@ -87,10 +85,16 @@ export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
-        code: [
-          `<!-- matButton : ${STYLES.join(' | ')} -->`,
-          ...COLORS.map((color) => `<button matButton="filled"${color ? ` class="${color}"` : ''}>${label(color, 'primary')}</button>`),
-        ].join('\n'),
+        // Littéral (et non construit depuis COLORS) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur COLORS.
+        code: `<!-- matButton : text | filled | tonal | elevated | outlined -->
+<button matButton="filled">primary</button>
+<button matButton="filled" class="secondary">secondary</button>
+<button matButton="filled" class="tertiary">tertiary</button>
+<button matButton="filled" class="error">error</button>
+<button matButton="filled" class="success">success</button>
+<button matButton="filled" class="info">info</button>
+<button matButton="filled" class="warning">warning</button>`,
       },
     },
   },
@@ -112,12 +116,12 @@ export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
-        code: [
-          `<!-- matButton : ${STYLES.join(' | ')} -->`,
-          ...SIZES.map(
-            (size) => `<button matButton="filled"${size ? ` class="${size}"` : ''}><mat-icon>star</mat-icon>${label(size, 'medium')}</button>`,
-          ),
-        ].join('\n'),
+        // Littéral (et non construit depuis SIZES) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur SIZES.
+        code: `<!-- matButton : text | filled | tonal | elevated | outlined -->
+<button matButton="filled" class="small"><mat-icon>star</mat-icon>small</button>
+<button matButton="filled"><mat-icon>star</mat-icon>medium</button>
+<button matButton="filled" class="large"><mat-icon>star</mat-icon>large</button>`,
       },
     },
   },

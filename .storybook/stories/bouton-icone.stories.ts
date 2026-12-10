@@ -11,9 +11,7 @@ import preview from '../preview';
  */
 const meta = preview.meta({
   title: 'Boutons et indicateurs/Boutons/Bouton icône',
-  // `component` retiré : avec lui, le serveur de snippets de Storybook 11 affiche « Incomplete snippet » sous chaque exemple
-  // (statut standalone de MatIconButton non détecté, contrôles qui ne sont pas des entrées). Pour revenir en arrière : décommenter.
-  // component: MatIconButton,
+  component: MatIconButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatIconButton, MatIcon] })],
   // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatIconButton.
@@ -82,9 +80,15 @@ export const Colors = meta.story({
   parameters: {
     docs: {
       source: {
-        code: COLORS.map(
-          (color) => `<button matIconButton${color ? ` class="${color}"` : ''} aria-label="Favori ${label(color, 'primary')}"><mat-icon>favorite</mat-icon></button>`,
-        ).join('\n'),
+        // Littéral (et non construit depuis COLORS) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur COLORS.
+        code: `<button matIconButton aria-label="Favori primary"><mat-icon>favorite</mat-icon></button>
+<button matIconButton class="secondary" aria-label="Favori secondary"><mat-icon>favorite</mat-icon></button>
+<button matIconButton class="tertiary" aria-label="Favori tertiary"><mat-icon>favorite</mat-icon></button>
+<button matIconButton class="error" aria-label="Favori error"><mat-icon>favorite</mat-icon></button>
+<button matIconButton class="success" aria-label="Favori success"><mat-icon>favorite</mat-icon></button>
+<button matIconButton class="info" aria-label="Favori info"><mat-icon>favorite</mat-icon></button>
+<button matIconButton class="warning" aria-label="Favori warning"><mat-icon>favorite</mat-icon></button>`,
       },
     },
   },
@@ -110,9 +114,11 @@ export const Sizes = meta.story({
   parameters: {
     docs: {
       source: {
-        code: SIZES.map(
-          (size) => `<button matIconButton${size ? ` class="${size}"` : ''} aria-label="Favori ${label(size, 'medium')}"><mat-icon>favorite</mat-icon></button>`,
-        ).join('\n'),
+        // Littéral (et non construit depuis SIZES) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur SIZES.
+        code: `<button matIconButton class="small" aria-label="Favori small"><mat-icon>favorite</mat-icon></button>
+<button matIconButton aria-label="Favori medium"><mat-icon>favorite</mat-icon></button>
+<button matIconButton class="large" aria-label="Favori large"><mat-icon>favorite</mat-icon></button>`,
       },
     },
   },
