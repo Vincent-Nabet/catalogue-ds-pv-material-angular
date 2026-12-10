@@ -1,6 +1,7 @@
 ---
 paths:
   - ".storybook/stories/**"
+  - ".storybook/inventaire.ts"
 ---
 
 # Arborescence des stories
@@ -43,4 +44,17 @@ Le dossier « Boutons » ne contient que les trois types de boutons (simple, FAB
 - Un fichier par entrée de l'arbre, dans `.storybook/stories/`, nommé d'après le composant en kebab-case sans accent (`bouton.stories.ts`, `fab.stories.ts`, `bouton-icone.stories.ts`).
 - Un fichier peut regrouper les directives d'un même composant Material (`matFab` et `matMiniFab` dans `fab.stories.ts`).
 - Changer un `title` change l'id de la story (`boutons-et-indicateurs-boutons-bouton`) : chercher les anciennes références avant de renommer.
-- Si le registre ajoute, renomme ou déplace une catégorie ou une page, mettre à jour ce tableau et les titres concernés.
+- Si le registre ajoute, renomme ou déplace une catégorie ou une page, mettre à jour ce tableau, les titres concernés **et l'inventaire** (section suivante).
+
+## Inventaire de la page Introduction (à tenir à jour)
+
+La page `.storybook/stories/introduction.mdx` affiche l'inventaire de tous les composants avec un lien vers leurs stories. Elle lit ses données dans **`.storybook/inventaire.ts`** (`INVENTAIRE`) : c'est la source de vérité de ce qui est « Stories » ou « À venir ». Les compteurs de la page sont calculés, ne jamais les écrire à la main.
+
+**Dans la même tâche que la story, et sans attendre qu'on le demande**, mettre `inventaire.ts` à jour :
+
+- **Création d'un fichier de stories** : renseigner `story` sur la carte du composant avec l'id de sa story d'ouverture (en général `Playground`). Cet id est le titre en kebab-case suivi de `--` et de l'export en kebab-case : `Boutons et indicateurs/Boutons/FAB` + `Playground` donne `boutons-et-indicateurs-boutons-fab--playground`. Ne pas le deviner : le lire dans `npx storybook tools docs list` ou dans `http://localhost:6006/index.json`.
+- **Composant absent de l'inventaire** (nouvelle page au catalogue, nouvelle famille) : ajouter l'entrée (`label`, `icon` Material Symbols repris du registre, `api` = sélecteur ou API Material réel) à la bonne catégorie, dans l'ordre du menu du catalogue.
+- **Renommage ou déplacement d'un `title`, suppression d'un fichier, de l'export d'ouverture** : corriger ou retirer `story`, sinon le lien de la carte est cassé.
+- **Renommage d'une catégorie ou d'une page au registre** : aligner `label` et la catégorie.
+
+Avant de rendre la main, vérifier le résultat : ouvrir `http://localhost:6006/?path=/docs/introduction--docs`, contrôler que la carte du composant est cliquable (badge « Stories ») et que le clic ouvre la bonne story. Dire à l'utilisateur ce qui a changé dans l'inventaire.
