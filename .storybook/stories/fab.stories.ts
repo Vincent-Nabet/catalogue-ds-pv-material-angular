@@ -15,25 +15,29 @@ const meta = preview.meta({
   decorators: [moduleMetadata({ imports: [MatFabButton, MatMiniFabButton, MatIcon] })],
   // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatFabButton.
   // Garder cette liste alignée sur les `argTypes` du Playground.
-  parameters: { layout: 'centered', controls: { include: ['variant', 'color', 'label', 'iconName'] } },
+  parameters: { layout: 'centered', controls: { include: ['variant', 'color', 'state', 'label', 'iconName'] } },
 });
 
 const COLORS = ['', 'secondary', 'tertiary', 'error', 'success', 'info', 'warning'] as const;
 const VARIANTS = ['fab', 'mini', 'extended'] as const;
+const STATES = ['enabled', 'disabled', 'disabled (focusable)'] as const;
 
 interface PlaygroundArgs {
   variant: (typeof VARIANTS)[number];
   color: 'primary' | Exclude<(typeof COLORS)[number], ''>;
+  state: (typeof STATES)[number];
   label: string;
   iconName: string;
 }
 
 /** Morceaux du HTML du FAB : `primary` est le défaut du thème, donc sans classe. `label` n'existe que pour `extended`. */
-function playgroundParts({ variant, color, label, iconName }: PlaygroundArgs) {
+function playgroundParts({ variant, color, state, label, iconName }: PlaygroundArgs) {
   const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const attributes = [variant === 'mini' ? 'matMiniFab' : variant === 'extended' ? 'matFab extended' : 'matFab'];
   if (color !== 'primary') attributes.push(`class="${color}"`);
   if (variant !== 'extended') attributes.push(`aria-label="${escape(label)}"`);
+  if (state === 'disabled') attributes.push('disabled');
+  else if (state === 'disabled (focusable)') attributes.push('disabledInteractive', 'disabled');
   return {
     open: `<button ${attributes.join(' ')}>`,
     icon: `<mat-icon>${escape(iconName)}</mat-icon>`,
@@ -42,14 +46,16 @@ function playgroundParts({ variant, color, label, iconName }: PlaygroundArgs) {
 }
 
 /**
- * Variante, couleur, libellé et icône en contrôles ; le code d'intégration s'affiche dans « Show code » de la page Docs.
+ * Variante, couleur, état, libellé et icône en contrôles ; le code d'intégration s'affiche dans « Show code » de la page Docs.
+ * Les états survol, appui et focus ne peuvent pas être forcés par Storybook : survoler, cliquer ou tabuler le FAB.
  * Sans le thème « Design system » (barre d'outils), Material applique son rendu par défaut.
  */
 export const Playground = meta.story({
-  args: { variant: 'fab', color: 'primary', label: 'Modifier', iconName: 'edit' } as PlaygroundArgs,
+  args: { variant: 'fab', color: 'primary', state: 'enabled', label: 'Modifier', iconName: 'edit' } as PlaygroundArgs,
   argTypes: {
     variant: { control: 'inline-radio', options: VARIANTS, description: 'matFab, matMiniFab ou matFab extended' },
     color: { control: 'select', options: ['primary', ...COLORS.filter(Boolean)], description: 'Classe de couleur (primary : aucune)', table: { category: '' } },
+    state: { control: 'inline-radio', options: STATES },
     label: { control: 'text', description: 'Texte du FAB étendu, nom accessible des autres' },
     iconName: { control: 'text', description: 'Nom Material Symbols' },
   },
