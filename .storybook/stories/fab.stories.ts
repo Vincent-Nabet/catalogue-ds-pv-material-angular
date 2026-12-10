@@ -13,9 +13,9 @@ const meta = preview.meta({
   component: MatFabButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatFabButton, MatMiniFabButton, MatIcon] })],
-  // Propriétés internes de MatFabButton, sans intérêt pour l'intégrateur : masquées du tableau des contrôles.
-  argTypes: Object.fromEntries(['_isFab', '_options'].map((name) => [name, { table: { disable: true } }])),
-  parameters: { layout: 'centered' },
+  // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatFabButton.
+  // Garder cette liste alignée sur les `argTypes` du Playground.
+  parameters: { layout: 'centered', controls: { include: ['variant', 'color', 'label', 'iconName'] } },
 });
 
 const COLORS = ['', 'secondary', 'tertiary', 'error', 'success', 'info', 'warning'] as const;
@@ -49,7 +49,7 @@ export const Playground = meta.story({
   args: { variant: 'fab', color: 'primary', label: 'Modifier', iconName: 'edit' } as PlaygroundArgs,
   argTypes: {
     variant: { control: 'inline-radio', options: VARIANTS, description: 'matFab, matMiniFab ou matFab extended' },
-    color: { control: 'select', options: ['primary', ...COLORS.filter(Boolean)], description: 'Classe de couleur (primary : aucune)' },
+    color: { control: 'select', options: ['primary', ...COLORS.filter(Boolean)], description: 'Classe de couleur (primary : aucune)', table: { category: '' } },
     label: { control: 'text', description: 'Texte du FAB étendu, nom accessible des autres' },
     iconName: { control: 'text', description: 'Nom Material Symbols' },
   },

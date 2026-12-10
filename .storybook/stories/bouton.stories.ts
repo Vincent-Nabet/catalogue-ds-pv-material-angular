@@ -13,9 +13,9 @@ const meta = preview.meta({
   component: MatButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatButton, MatIcon] })],
-  // Propriétés internes de MatButton, sans intérêt pour l'intégrateur : masquées du tableau des contrôles.
-  argTypes: Object.fromEntries(['appearance', '_appearance', 'setAppearance'].map((name) => [name, { table: { disable: true } }])),
-  parameters: { layout: 'centered' },
+  // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatButton.
+  // Garder cette liste alignée sur les `argTypes` du Playground.
+  parameters: { layout: 'centered', controls: { include: ['style', 'color', 'size', 'state', 'icon', 'label', 'iconName'] } },
 });
 
 const STYLES = ['text', 'filled', 'tonal', 'elevated', 'outlined'] as const;
@@ -57,7 +57,7 @@ export const Playground = meta.story({
   args: { style: 'filled', color: 'primary', size: 'medium', state: 'enabled', icon: true, label: 'Label', iconName: 'star' } as PlaygroundArgs,
   argTypes: {
     style: { control: 'select', options: STYLES, description: 'Valeur de matButton' },
-    color: { control: 'select', options: ['primary', ...COLORS.filter(Boolean)], description: 'Classe de couleur (primary : aucune)' },
+    color: { control: 'select', options: ['primary', ...COLORS.filter(Boolean)], description: 'Classe de couleur (primary : aucune)', table: { category: '' } },
     size: { control: 'inline-radio', options: ['small', 'medium', 'large'], description: 'Classe de taille (medium : aucune)' },
     state: { control: 'inline-radio', options: STATES },
     icon: { control: 'boolean' },
