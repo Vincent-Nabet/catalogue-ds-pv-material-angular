@@ -1,0 +1,7 @@
+# Site Netlify du Storybook.
+# Réglage côté interface Netlify : Package directory = /netlify/storybook (Base directory vide : le build
+# s'exécute à la racine du dépôt, les chemins ci-dessous sont donc relatifs à la racine).
+# Pas de redirection SPA : Storybook est un site statique (index.html + iframe.html).
+[build]
+  command = "npm run build-storybook"
+  publish = "storybook-static"

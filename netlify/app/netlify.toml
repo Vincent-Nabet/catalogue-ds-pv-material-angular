@@ -1,3 +1,6 @@
+# Site Netlify du catalogue Angular Material.
+# Réglage côté interface Netlify : Package directory = /netlify/app (Base directory vide : le build
+# s'exécute à la racine du dépôt, les chemins ci-dessous sont donc relatifs à la racine).
 [build]
   command = "npm run build"
   publish = "dist/poc-ds-isagri/browser"
