@@ -13,9 +13,9 @@ Les classes générées par Angular Material (`.mat-mdc-*`, `.mdc-*`, `.mat-focu
 ## Ordre de préférence
 
 1. **Jetons** : `mat.<composant>-overrides((…))` (noms validés à la compilation) avec les variables `--mat-sys-*` ou `--md-sys-*` du thème. Pour connaître les jetons d'un composant : `node_modules/@angular/material/<composant>/_m3-<composant>.scss`.
-2. **API publique du composant** : entrées et directives (`matButton="filled"`, `disabledInteractive`, `panelClass`…), éléments (`mat-icon`, `mat-grid-tile`), attributs écrits dans le template.
+2. **API publique du composant** : entrées et directives (`matButton="filled"`, `disabledInteractive`, `panelClass`…), éléments (`mat-icon`, `mat-grid-tile`), attributs écrits dans le template. Les attributs de directive, y compris les formes historiques (`mat-flat-button`, `mat-fab`…), sont des sélecteurs autorisés.
 3. **Pseudo-classes natives et attributs ARIA** pour les états : `:hover`, `:active`, `:disabled`, `[aria-disabled='true']`, `[aria-expanded]`, `[aria-selected]`, `[aria-checked]`. Vérifier dans le DOM rendu (Storybook) quels attributs Material pose, plutôt que deviner.
-4. **Classe du projet** posée par le template (`class="ds-…"`, `panelClass`), quand le composant n'expose pas d'attribut utilisable (ex. liaison dynamique `[matButton]="x"` qui ne rend pas l'attribut).
+4. **Classe du projet** posée par le template (`class="secondary"`, `panelClass`), quand le composant n'expose pas d'attribut utilisable (ex. liaison dynamique `[matButton]="x"` qui ne rend pas l'attribut). Pas de préfixe obligatoire (`.secondary`, `.small`…), à condition que le sélecteur reste scopé par l'attribut du composant (`[matButton].secondary`), jamais une classe nue.
 5. **Dernier recours** : une classe interne, uniquement après accord de l'utilisateur, isolée en un seul endroit, avec un commentaire qui dit pourquoi aucune option ci-dessus ne marche et quelle version de Material est visée.
 
 Si seul le dernier recours résout le besoin : **s'arrêter et poser la question**, ne pas le faire en silence.
