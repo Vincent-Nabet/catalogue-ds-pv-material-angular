@@ -1,0 +1,121 @@
+/**
+ * Inventaire des composants Angular Material, affiché par `stories/introduction.mdx`.
+ * Même arborescence que le catalogue (`src/app/core/catalog/catalog.registry.ts`) et que les titres de stories
+ * (règle `.claude/rules/storybook-arborescence.md`).
+ *
+ * `story` : id de la story d'ouverture (`<titre-en-kebab>--<story>`). À renseigner dès qu'un composant a ses stories ;
+ * sans `story`, la carte est affichée « À venir ».
+ */
+export interface InventaireComposant {
+  label: string;
+  /** Nom de l'icône Material Symbols, comme au catalogue. */
+  icon: string;
+  /** Sélecteur ou API Material du composant. */
+  api: string;
+  story?: string;
+}
+
+export interface InventaireFamille {
+  label: string;
+  composants: readonly InventaireComposant[];
+}
+
+export interface InventaireCategorie {
+  label: string;
+  icon: string;
+  /** Les composants sans famille sont regroupés sous une famille sans libellé. */
+  familles: readonly InventaireFamille[];
+}
+
+const seul = (composants: readonly InventaireComposant[]): readonly InventaireFamille[] => [{ label: '', composants }];
+
+export const INVENTAIRE: readonly InventaireCategorie[] = [
+  {
+    label: 'Boutons et indicateurs',
+    icon: 'smart_button',
+    familles: [
+      {
+        label: 'Boutons',
+        composants: [
+          { label: 'Bouton', icon: 'smart_button', api: 'matButton', story: 'boutons-et-indicateurs-boutons-bouton--playground' },
+          { label: 'FAB', icon: 'add_circle', api: 'matFab · matMiniFab', story: 'boutons-et-indicateurs-boutons-fab--playground' },
+          { label: 'Bouton icône', icon: 'favorite', api: 'matIconButton', story: 'boutons-et-indicateurs-boutons-bouton-icône--playground' },
+        ],
+      },
+      {
+        label: '',
+        composants: [
+          { label: 'Bouton bascule', icon: 'toggle_on', api: 'mat-button-toggle' },
+          { label: 'Badge', icon: 'notification_important', api: 'matBadge' },
+          { label: 'Icône', icon: 'emoji_symbols', api: 'mat-icon' },
+          { label: 'Barre de progression', icon: 'linear_scale', api: 'mat-progress-bar' },
+          { label: 'Indicateur circulaire', icon: 'progress_activity', api: 'mat-progress-spinner' },
+          { label: 'Ripple', icon: 'touch_app', api: 'matRipple' },
+        ],
+      },
+    ],
+  },
+  {
+    label: 'Formulaires',
+    icon: 'edit_note',
+    familles: seul([
+      { label: 'Champ de saisie', icon: 'input', api: 'matInput · mat-form-field' },
+      { label: 'Autocomplétion', icon: 'manage_search', api: 'mat-autocomplete' },
+      { label: 'Liste déroulante', icon: 'arrow_drop_down_circle', api: 'mat-select' },
+      { label: 'Case à cocher', icon: 'check_box', api: 'mat-checkbox' },
+      { label: 'Bouton radio', icon: 'radio_button_checked', api: 'mat-radio-group' },
+      { label: 'Interrupteur', icon: 'toggle_off', api: 'mat-slide-toggle' },
+      { label: 'Curseur', icon: 'tune', api: 'mat-slider' },
+      { label: 'Sélecteur de date', icon: 'calendar_month', api: 'mat-datepicker' },
+      { label: 'Sélecteur d’heure', icon: 'schedule', api: 'mat-timepicker' },
+      { label: 'Chips', icon: 'label', api: 'mat-chip-set' },
+    ]),
+  },
+  {
+    label: 'Navigation',
+    icon: 'explore',
+    familles: seul([
+      { label: 'Barre d’outils', icon: 'web_asset', api: 'mat-toolbar' },
+      { label: 'Menu latéral', icon: 'left_panel_open', api: 'mat-sidenav' },
+      { label: 'Menu', icon: 'menu_open', api: 'mat-menu' },
+      { label: 'Onglets', icon: 'tab', api: 'mat-tab-group' },
+    ]),
+  },
+  {
+    label: 'Mise en page',
+    icon: 'dashboard',
+    familles: seul([
+      { label: 'Carte', icon: 'crop_landscape', api: 'mat-card' },
+      { label: 'Séparateur', icon: 'horizontal_rule', api: 'mat-divider' },
+      { label: 'Liste', icon: 'list', api: 'mat-list' },
+      { label: 'Grille', icon: 'grid_view', api: 'mat-grid-list' },
+      { label: 'Panneau extensible', icon: 'expand_circle_down', api: 'mat-expansion-panel' },
+      { label: 'Étapes', icon: 'linear_scale', api: 'mat-stepper' },
+      { label: 'Arbre', icon: 'account_tree', api: 'mat-tree' },
+    ]),
+  },
+  {
+    label: 'Popups et modales',
+    icon: 'web_asset',
+    familles: seul([
+      { label: 'Boîte de dialogue', icon: 'chat_bubble', api: 'MatDialog' },
+      { label: 'Feuille du bas', icon: 'call_to_action', api: 'MatBottomSheet' },
+      { label: 'Snackbar', icon: 'notifications', api: 'MatSnackBar' },
+      { label: 'Infobulle', icon: 'info', api: 'matTooltip' },
+    ]),
+  },
+  {
+    label: 'Données',
+    icon: 'table_chart',
+    familles: seul([
+      { label: 'Tableau', icon: 'table_chart', api: 'mat-table' },
+      { label: 'Tri', icon: 'sort', api: 'matSort' },
+      { label: 'Pagination', icon: 'last_page', api: 'mat-paginator' },
+    ]),
+  },
+];
+
+const tousLesComposants = INVENTAIRE.flatMap((c) => c.familles.flatMap((f) => f.composants));
+
+export const TOTAL_COMPOSANTS = tousLesComposants.length;
+export const TOTAL_AVEC_STORIES = tousLesComposants.filter((c) => c.story).length;

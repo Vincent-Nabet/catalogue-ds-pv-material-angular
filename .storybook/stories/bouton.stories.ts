@@ -9,10 +9,13 @@ import preview from '../preview';
  * tailles `small`, `large` (medium = défaut), sur les 5 styles de `matButton`.
  */
 const meta = preview.meta({
-  title: 'Composants/Bouton',
+  title: 'Boutons et indicateurs/Boutons/Bouton',
   component: MatButton,
+  tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatButton, MatIcon] })],
-  parameters: { layout: 'centered' },
+  // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatButton.
+  // Garder cette liste alignée sur les `argTypes` du Playground.
+  parameters: { layout: 'centered', controls: { include: ['style', 'color', 'size', 'state', 'icon', 'label', 'iconName'] } },
 });
 
 const STYLES = ['text', 'filled', 'tonal', 'elevated', 'outlined'] as const;
@@ -46,7 +49,7 @@ function playgroundParts({ style, color, size, state, icon, label, iconName }: P
 }
 
 /**
- * Tous les axes en contrôles : style, couleur, taille, état, icône. Le code d'intégration du bouton s'affiche dessous.
+ * Tous les axes en contrôles : style, couleur, taille, état, icône. Le code d'intégration s'affiche dans « Show code » de la page Docs.
  * Les états survol, appui et focus ne peuvent pas être forcés par Storybook : survoler, cliquer ou tabuler le bouton.
  * Sans le thème « Design system » (barre d'outils), Material applique son rendu par défaut.
  */
@@ -54,29 +57,47 @@ export const Playground = meta.story({
   args: { style: 'filled', color: 'primary', size: 'medium', state: 'enabled', icon: true, label: 'Label', iconName: 'star' } as PlaygroundArgs,
   argTypes: {
     style: { control: 'select', options: STYLES, description: 'Valeur de matButton' },
-    color: { control: 'select', options: ['primary', ...COLORS.filter(Boolean)], description: 'Classe de couleur (primary : aucune)' },
+    color: { control: 'select', options: ['primary', ...COLORS.filter(Boolean)], description: 'Classe de couleur (primary : aucune)', table: { category: '' } },
     size: { control: 'inline-radio', options: ['small', 'medium', 'large'], description: 'Classe de taille (medium : aucune)' },
     state: { control: 'inline-radio', options: STATES },
     icon: { control: 'boolean' },
     label: { control: 'text' },
     iconName: { control: 'text', description: 'Nom Material Symbols' },
   },
+  parameters: {
+    docs: {
+      source: {
+        transform: (_code: string, { args }: { args: unknown }) => {
+          const { open, icon, label } = playgroundParts(args as PlaygroundArgs);
+          return [open, icon && `  ${icon}`, `  ${label}`, '</button>'].filter(Boolean).join('\n');
+        },
+      },
+    },
+  },
   render: (args) => {
     const { open, icon, label } = playgroundParts(args as unknown as PlaygroundArgs);
-    return {
-      props: { code: [open, icon && `  ${icon}`, `  ${label}`, '</button>'].filter(Boolean).join('\n') },
-      template: `
-        <div style="display: grid; gap: 24px; justify-items: center; min-width: 360px">
-          ${open}${icon}${label}</button>
-          <pre style="justify-self: stretch; margin: 0; padding: 12px 16px; overflow: auto; border-radius: var(--mat-sys-corner-small); background: var(--mat-sys-surface-container); color: var(--mat-sys-on-surface); font: 13px/1.5 ui-monospace, Consolas, monospace"><code>{{ code }}</code></pre>
-        </div>
-      `,
-    };
+    return { template: `${open}${icon}${label}</button>` };
   },
 });
 
 /** Une ligne par couleur, une colonne par style. La première ligne (primary) n'a aucune classe. */
 export const Colors = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        // Littéral (et non construit depuis COLORS) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur COLORS.
+        code: `<!-- matButton : text | filled | tonal | elevated | outlined -->
+<button matButton="filled">primary</button>
+<button matButton="filled" class="secondary">secondary</button>
+<button matButton="filled" class="tertiary">tertiary</button>
+<button matButton="filled" class="error">error</button>
+<button matButton="filled" class="success">success</button>
+<button matButton="filled" class="info">info</button>
+<button matButton="filled" class="warning">warning</button>`,
+      },
+    },
+  },
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto repeat(5, auto); gap: 16px 24px; align-items: center">
@@ -92,6 +113,18 @@ export const Colors = meta.story({
 
 /** Une ligne par taille, une colonne par style, avec icône. La taille medium n'a aucune classe. */
 export const Sizes = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        // Littéral (et non construit depuis SIZES) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur SIZES.
+        code: `<!-- matButton : text | filled | tonal | elevated | outlined -->
+<button matButton="filled" class="small"><mat-icon>star</mat-icon>small</button>
+<button matButton="filled"><mat-icon>star</mat-icon>medium</button>
+<button matButton="filled" class="large"><mat-icon>star</mat-icon>large</button>`,
+      },
+    },
+  },
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto repeat(5, auto); gap: 16px 24px; align-items: center">

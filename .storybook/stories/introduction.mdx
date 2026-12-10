@@ -1,9 +1,130 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { AnchorMdx, Meta } from '@storybook/addon-docs/blocks';
+import { INVENTAIRE, TOTAL_COMPOSANTS, TOTAL_AVEC_STORIES } from '../inventaire';
 
 <Meta title="Introduction" />
 
-# Catalogue Material
+<style>{`
+  .intro { --intro-line: color-mix(in srgb, currentColor 14%, transparent); --intro-soft: color-mix(in srgb, currentColor 5%, transparent); }
+  .intro a { text-decoration: none; color: inherit; }
+  .intro .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; line-height: 1;
+    letter-spacing: normal; white-space: nowrap; font-feature-settings: 'liga'; -webkit-font-feature-settings: 'liga'; }
+  .intro h1, .intro h2, .intro h3 { margin: 0; border: 0; padding: 0; }
+  .intro-hero { padding: 40px 36px; margin: 8px 0 40px; border: 1px solid var(--intro-line); border-radius: 20px;
+    background: linear-gradient(135deg, color-mix(in srgb, #029cfd 14%, transparent), var(--intro-soft) 70%); }
+  .intro-hero h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.5px; }
+  .intro-hero p { max-width: 640px; margin: 14px 0 0; font-size: 16px; line-height: 1.6; opacity: .85; }
+  .intro-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .intro-stat { padding: 10px 18px; border: 1px solid var(--intro-line); border-radius: 12px; background: var(--intro-soft); }
+  .intro-stat b { display: block; font-size: 24px; line-height: 1.2; }
+  .intro-stat span { font-size: 12px; opacity: .7; }
+  .intro-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 16px 0 44px; }
+  .intro-step { padding: 18px 20px; border: 1px solid var(--intro-line); border-radius: 14px; }
+  .intro-step h3 { font-size: 15px; margin-bottom: 6px; }
+  .intro-step p { margin: 0; font-size: 13.5px; line-height: 1.55; opacity: .8; }
+  .intro-cat { margin: 0 0 40px; }
+  .intro-cat-title { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .intro-cat-title .material-symbols-outlined { font-size: 26px; }
+  .intro-cat-title h2 { font-size: 22px; }
+  .intro-cat-count { margin-left: auto; font-size: 12px; opacity: .6; }
+  .intro-family { margin: 18px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+  .intro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+  .intro-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--intro-line);
+    border-radius: 14px; background: var(--intro-soft); transition: transform .12s, border-color .12s; }
+  a.intro-card:hover { transform: translateY(-2px); border-color: #029cfd; }
+  a.intro-card:focus-visible { outline: 2px solid #029cfd; outline-offset: 2px; }
+  .intro-card.is-todo { opacity: .55; border-style: dashed; background: transparent; }
+  .intro-card .material-symbols-outlined { flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+    border-radius: 10px; font-size: 22px; background: color-mix(in srgb, #029cfd 16%, transparent); }
+  .intro-card.is-todo .material-symbols-outlined { background: var(--intro-soft); }
+  .intro-card-text { min-width: 0; display: grid; gap: 2px; }
+  .intro-card-text strong { font-size: 14px; }
+  .intro-card-text code { overflow-wrap: anywhere; font-size: 11.5px; opacity: .65; background: none; border: 0; padding: 0; }
+  .intro-badge { margin-left: auto; flex: none; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: color-mix(in srgb, #1ea85b 20%, transparent); }
+  .intro-card.is-todo .intro-badge { background: var(--intro-soft); font-weight: 500; }
+`}</style>
 
-Stories des composants **Angular Material** du catalogue, rendues avec le thème et les polices de l'application.
+<div className="intro">
 
-Les stories se trouvent dans `.storybook/stories/` et suivent la convention `<composant>.stories.ts`.
+<div className="intro-hero">
+  <h1>Catalogue Material</h1>
+  <p>
+    Les composants <strong>Angular Material 22</strong> tels que les rend l'application : même thème du design system,
+    mêmes polices, mêmes surcharges de jetons. Ouvrez un composant, jouez avec ses contrôles, puis copiez le code
+    d'intégration affiché sous l'aperçu.
+  </p>
+  <div className="intro-stats">
+    <div className="intro-stat"><b>{TOTAL_COMPOSANTS}</b><span>composants au catalogue</span></div>
+    <div className="intro-stat"><b>{TOTAL_AVEC_STORIES}</b><span>avec leurs stories</span></div>
+    <div className="intro-stat"><b>{INVENTAIRE.length}</b><span>catégories</span></div>
+  </div>
+</div>
+
+## Pour bien démarrer
+
+<div className="intro-steps">
+  <div className="intro-step">
+    <h3>1 · Choisir le thème</h3>
+    <p>La barre d'outils de Storybook propose le <strong>thème</strong>, le <strong>mode</strong> clair ou sombre et la <strong>densité</strong>. Ils s'appliquent à toutes les stories, comme dans le catalogue.</p>
+  </div>
+  <div className="intro-step">
+    <h3>2 · Manipuler le composant</h3>
+    <p>La story <em>Playground</em> expose les options en contrôles (style, couleur, taille, état…) ; l'onglet Docs affiche le code d'intégration correspondant (« Show code »).</p>
+  </div>
+  <div className="intro-step">
+    <h3>3 · Vérifier l'accessibilité</h3>
+    <p>L'onglet <strong>Accessibility</strong> lance axe sur la story ouverte. Le catalogue vise WCAG AA : aucune violation ne doit rester.</p>
+  </div>
+</div>
+
+## Inventaire des composants
+
+Les composants sont rangés comme dans le menu du catalogue. Une carte cliquable ouvre la page Docs du composant ; une carte en pointillés n'a pas encore les siennes.
+
+{INVENTAIRE.map((categorie) => {
+  const composants = categorie.familles.flatMap((f) => f.composants);
+  const prets = composants.filter((c) => c.story).length;
+  return (
+    <section className="intro-cat" key={categorie.label}>
+      <div className="intro-cat-title">
+        <span className="material-symbols-outlined" aria-hidden="true">{categorie.icon}</span>
+        <h2>{categorie.label}</h2>
+        <span className="intro-cat-count">{prets} / {composants.length} avec stories</span>
+      </div>
+      {categorie.familles.map((famille, i) => (
+        <div key={famille.label || i}>
+          {famille.label && <p className="intro-family">{famille.label}</p>}
+          <div className="intro-grid">
+            {famille.composants.map((c) => {
+              const contenu = (
+                <>
+                  <span className="material-symbols-outlined" aria-hidden="true">{c.icon}</span>
+                  <span className="intro-card-text">
+                    <strong>{c.label}</strong>
+                    <code>{c.api}</code>
+                  </span>
+                  <span className="intro-badge">{c.story ? 'Stories' : 'À venir'}</span>
+                </>
+              );
+              return c.story ? (
+                <AnchorMdx className="intro-card" key={c.label} href={`?path=/docs/${c.story.split('--')[0]}--docs`} target="_self">{contenu}</AnchorMdx>
+              ) : (
+                <div className="intro-card is-todo" key={c.label}>{contenu}</div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+})}
+
+## Ajouter ou compléter un composant
+
+1. Créer `.storybook/stories/<composant>.stories.ts` (kebab-case, sans accent), avec les stories en CSF Factories.
+2. Donner un `title` qui suit le menu : `<catégorie>/<composant>`, ou `<catégorie>/<famille>/<composant>` pour les boutons.
+3. Renseigner `story` dans `.storybook/inventaire.ts` : la carte passe de « À venir » à « Stories », et les compteurs se mettent à jour.
+
+Les composants Fondations (couleurs, typographie, formes et espacements) sont des pages du catalogue, pas des composants Material : ils n'ont pas de stories.
+
+</div>
