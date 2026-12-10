@@ -3,6 +3,7 @@ import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import '../src/styles.scss';
 import '../src/styles/themes-app/index.css';
+import { DocsContainerTheme } from './docs-container';
 import { DEFAULT_THEME_ID, DENSITIES, SCHEMES, THEMES } from '../src/app/core/theme/themes';
 
 /**
@@ -61,6 +62,7 @@ export default definePreview({
     },
   ],
   parameters: {
+    docs: { container: DocsContainerTheme },
     controls: {
       matchers: {
         color: /(background|color)$/i,
