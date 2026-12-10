@@ -12,9 +12,11 @@ Le code à copier pour intégrer un composant s'affiche dans **« Show code » d
 
 ## Garder `component` dans la meta, malgré l'alerte « Incomplete snippet »
 
-Garder `component` dans `preview.meta({...})` : c'est lui qui donne aux outils d'IA (`npx storybook tools docs`) le nom du composant (`MatFabButton`) et l'extrait de code des stories à template écrit à la main. Limites connues, avec ou sans `component` : pour le Playground (code dépendant des contrôles, donc impossible en littéral : un `code` littéral écraserait le `transform`), `docs show-story` renvoie un `NgComponentOutlet` générique (le vrai code reste dans « Show code » de la page Docs) ; `docs show` ne donne pas de prop types ; le Manifest Debugger (`http://localhost:6006/manifests/components.html`) signale aussi « Color And Size » comme incomplète (alerte « standalone »), alors que son extrait est correct. Le Manifest Debugger sert à mesurer ce que voient les outils d'IA. Conséquence acceptée : le serveur de snippets de Storybook 11 affiche une alerte « Incomplete snippet » (icône d'avertissement) sous les exemples, à cause du statut standalone des composants Material, non détecté, et des contrôles du Playground qui ne sont pas des entrées du composant. Le code affiché dans « Show code » reste correct ; ne pas modifier les stories pour la faire disparaître.
+Garder `component` dans `preview.meta({...})` : c'est lui qui donne aux outils d'IA (`npx storybook tools docs`) le nom du composant (`MatFabButton`) et l'extrait de code des stories à template écrit à la main.
 
-Essayé et abandonné : retirer `component` supprime l'alerte, mais `docs list` n'affiche plus que des ids bruts et `docs show-story` répond « No code snippet was extracted » (même pour les stories à template écrit à la main). Désactiver `features.docgenServer` ferait disparaître les composants de `npx storybook tools docs`.
+- **Alerte acceptée** : le serveur de snippets de Storybook 11 affiche une icône « Incomplete snippet » sous les exemples (statut standalone des composants Material non détecté, contrôles du Playground qui ne sont pas des entrées du composant). Le code de « Show code » reste correct : ne pas modifier les stories pour la faire disparaître.
+- **Limites des outils d'IA, avec ou sans `component`** : pour le Playground, `docs show-story` renvoie un `NgComponentOutlet` générique (son code dépend des contrôles, donc impossible en littéral : un `code` littéral écraserait le `transform`) ; `docs show` ne donne pas de prop types.
+- **Essayé et abandonné** : retirer `component` supprime l'alerte, mais `docs list` n'affiche plus que des ids bruts et `docs show-story` répond « No code snippet was extracted », même pour les stories à template écrit à la main. Désactiver `features.docgenServer` ferait disparaître les composants de `npx storybook tools docs`.
 
 ## À ne pas faire
 
@@ -24,3 +26,5 @@ Essayé et abandonné : retirer `component` supprime l'alerte, mais `docs list` 
 ## Vérifier
 
 Ouvrir `http://localhost:6006/?path=/docs/<id-du-composant>--docs`, déplier « Show code » de chaque story et contrôler que le code est de l'HTML d'intégration lisible (pas de `NgComponentOutlet`), et que le tableau de contrôles ne liste aucune propriété interne.
+
+Contrôler aussi ce que voient les outils d'IA : `npx storybook tools docs show-story --storyId <id-de-la-story>` doit renvoyer le HTML des stories `Colors`, `Sizes` et à template écrit à la main (le Playground renvoie un `NgComponentOutlet` : limite connue). Le Manifest Debugger (`http://localhost:6006/manifests/components.html`) liste les stories « incomplete » : seuls les Playground et « Color And Size » (alerte standalone, extrait correct) sont attendus.
