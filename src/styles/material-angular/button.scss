@@ -1,0 +1,116 @@
+// Surcharges du bouton Angular Material pour le design system.
+// Source de vérité : la page /composants/bouton du catalogue (couleurs et tailles) ; classes en anglais.
+// Uniquement des jetons (`mat.button-overrides`) posés par l'attribut public `matButton` et une classe du projet :
+// aucun sélecteur sur les classes internes de Material (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="secondary | tertiary | error | success | info | warning"` (primary = défaut du thème,
+//             aucune surcharge). Valable pour les 5 styles : text, filled, tonal, elevated, outlined.
+//   Taille  : `class="small | large"` (medium = défaut, aucune classe).
+@use 'sass:list';
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+// Les 5 styles de matButton et le préfixe de leurs jetons (`elevated` s'appelle `protected` côté jetons).
+$styles: (text, filled, tonal, outlined, protected);
+
+// Rôles de couleur : fond, texte sur fond, conteneur, texte sur conteneur. Les trois premiers viennent du thème
+// Material (--mat-sys-*), les trois derniers des familles du design system (--app-color-*).
+$roles: (
+  secondary: (var(--mat-sys-secondary), var(--mat-sys-on-secondary), var(--mat-sys-secondary-container), var(--mat-sys-on-secondary-container)),
+  tertiary: (var(--mat-sys-tertiary), var(--mat-sys-on-tertiary), var(--mat-sys-tertiary-container), var(--mat-sys-on-tertiary-container)),
+  error: (var(--mat-sys-error), var(--mat-sys-on-error), var(--mat-sys-error-container), var(--mat-sys-on-error-container)),
+  success: (var(--app-color-success), var(--app-color-on-success), var(--app-color-success-container), var(--app-color-on-success-container)),
+  info: (var(--app-color-info), var(--app-color-on-info), var(--app-color-info-container), var(--app-color-on-info-container)),
+  warning: (var(--app-color-warning), var(--app-color-on-warning), var(--app-color-warning-container), var(--app-color-on-warning-container)),
+);
+
+// Tailles : hauteur, marge horizontale, décalage de l'icône (marge côté icône = marge + décalage),
+// espace icône-texte, échelle typographique du libellé, taille de l'icône. `medium` est la taille par défaut ;
+// sans `height`, la hauteur reste celle de Material, qui suit la densité du thème.
+// Écart volontaire avec Figma : la largeur minimale de 64 px de Material est conservée, donc `small` mesure 64 px
+// de large (Figma : 62 px avec icône, 48 px sans). Les autres valeurs sont celles de la maquette.
+$medium: (padding: 16px, icon-offset: -8px, icon-spacing: 4px, text: label-medium, icon: 16px);
+$sizes: (
+  small: (height: 32px, padding: 8px, icon-offset: -4px, icon-spacing: 4px, text: label-small, icon: 14px),
+  large: (height: 48px, padding: 16px, icon-offset: -8px, icon-spacing: 4px, text: label-large, icon: 20px),
+);
+
+@mixin -colors($fill, $on-fill, $container, $on-container) {
+  @include mat.button-overrides(
+    (
+      filled-container-color: $fill,
+      filled-label-text-color: $on-fill,
+      filled-state-layer-color: $on-fill,
+      tonal-container-color: $container,
+      tonal-label-text-color: $on-container,
+      tonal-state-layer-color: $on-container,
+      outlined-label-text-color: $fill,
+      outlined-outline-color: $fill,
+      outlined-state-layer-color: $fill,
+      text-label-text-color: $fill,
+      text-state-layer-color: $fill,
+      protected-label-text-color: $fill,
+      protected-state-layer-color: $fill,
+    )
+  );
+}
+
+@mixin -size($size) {
+  @each $style in $styles {
+    @if map.has-key($size, height) {
+      @include mat.button-overrides((#{$style}-container-height: map.get($size, height)));
+    }
+    @include mat.button-overrides(
+      (
+        #{$style}-horizontal-padding: map.get($size, padding),
+        #{$style}-icon-offset: map.get($size, icon-offset),
+        #{$style}-icon-spacing: map.get($size, icon-spacing),
+        #{$style}-label-text-size: var(--mat-sys-#{map.get($size, text)}-size),
+        #{$style}-label-text-tracking: var(--mat-sys-#{map.get($size, text)}-tracking),
+      )
+    );
+  }
+  @include mat.button-overrides(
+    (
+      text-with-icon-horizontal-padding: map.get($size, padding),
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les boutons hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Taille medium : jetons posés sur `html`, là où mat.theme() pose les siens ; les classes `small` et `large`,
+  // posées sur le bouton lui-même, l'emportent sur ces valeurs héritées.
+  @include -size($medium);
+
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      [matButton].#{$name} {
+        @include -colors(list.nth($colors, 1), list.nth($colors, 2), list.nth($colors, 3), list.nth($colors, 4));
+      }
+    }
+
+    @each $name, $size in $sizes {
+      [matButton].#{$name} {
+        @include -size($size);
+      }
+    }
+  }
+
+  // Taille de l'icône : pas de jeton chez Material, on règle l'élément public `mat-icon`.
+  // Medium d'abord : à spécificité égale, small et large qui suivent l'emportent.
+  [matButton] mat-icon {
+    width: map.get($medium, icon);
+    height: map.get($medium, icon);
+    font-size: map.get($medium, icon);
+  }
+  @each $name, $size in $sizes {
+    [matButton].#{$name} mat-icon {
+      width: map.get($size, icon);
+      height: map.get($size, icon);
+      font-size: map.get($size, icon);
+    }
+  }
+}
