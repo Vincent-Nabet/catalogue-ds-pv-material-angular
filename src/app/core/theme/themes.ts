@@ -63,7 +63,7 @@ const ANGULAR_MATERIAL_THEMES: readonly ThemeInfo[] = [
 export const THEMES: readonly ThemeInfo[] = [...DESIGN_SYSTEM_THEMES, ...ANGULAR_MATERIAL_THEMES];
 
 /** Thème par défaut : « contraste moyen » du design system s'il existe, sinon sa première famille. */
-export const DEFAULT_THEME_ID: ThemeId = (DESIGN_SYSTEM_THEMES.find((t) => t.id === 'app-medium-contrast') ?? DESIGN_SYSTEM_THEMES[0]).id;
+export const DEFAULT_THEME_ID: ThemeId = (DESIGN_SYSTEM_THEMES.find((t) => t.id === 'app') ?? DESIGN_SYSTEM_THEMES[0]).id;
 
 export function themeInfo(id: ThemeId): ThemeInfo | undefined {
   return THEMES.find((theme) => theme.id === id);
