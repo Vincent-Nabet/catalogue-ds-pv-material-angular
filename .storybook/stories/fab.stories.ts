@@ -11,7 +11,10 @@ import preview from '../preview';
 const meta = preview.meta({
   title: 'Boutons et indicateurs/Boutons/FAB',
   component: MatFabButton,
+  tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatFabButton, MatMiniFabButton, MatIcon] })],
+  // Propriétés internes de MatFabButton, sans intérêt pour l'intégrateur : masquées du tableau des contrôles.
+  argTypes: Object.fromEntries(['_isFab', '_options'].map((name) => [name, { table: { disable: true } }])),
   parameters: { layout: 'centered' },
 });
 
@@ -39,7 +42,7 @@ function playgroundParts({ variant, color, label, iconName }: PlaygroundArgs) {
 }
 
 /**
- * Variante, couleur, libellé et icône en contrôles ; le code d'intégration s'affiche dessous.
+ * Variante, couleur, libellé et icône en contrôles ; le code d'intégration s'affiche dans « Show code » de la page Docs.
  * Sans le thème « Design system » (barre d'outils), Material applique son rendu par défaut.
  */
 export const Playground = meta.story({
@@ -50,22 +53,38 @@ export const Playground = meta.story({
     label: { control: 'text', description: 'Texte du FAB étendu, nom accessible des autres' },
     iconName: { control: 'text', description: 'Nom Material Symbols' },
   },
+  parameters: {
+    docs: {
+      source: {
+        transform: (_code: string, { args }: { args: unknown }) => {
+          const { open, icon, label } = playgroundParts(args as PlaygroundArgs);
+          return [open, `  ${icon}`, label && `  ${label}`, '</button>'].filter(Boolean).join('\n');
+        },
+      },
+    },
+  },
   render: (args) => {
     const { open, icon, label } = playgroundParts(args as unknown as PlaygroundArgs);
-    return {
-      props: { code: [open, `  ${icon}`, label && `  ${label}`, '</button>'].filter(Boolean).join('\n') },
-      template: `
-        <div style="display: grid; gap: 24px; justify-items: center; min-width: 360px">
-          ${open}${icon}${label}</button>
-          <pre style="justify-self: stretch; margin: 0; padding: 12px 16px; overflow: auto; border-radius: var(--mat-sys-corner-small); background: var(--mat-sys-surface-container); color: var(--mat-sys-on-surface); font: 13px/1.5 ui-monospace, Consolas, monospace"><code>{{ code }}</code></pre>
-        </div>
-      `,
-    };
+    return { template: `${open}${icon}${label}</button>` };
   },
 });
 
 /** Une ligne par couleur, une colonne par variante. La première ligne (primary) n'a aucune classe. */
 export const Colors = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: COLORS.flatMap((color) => {
+          const cls = color ? ` class="${color}"` : '';
+          return [
+            `<button matFab${cls} aria-label="Modifier"><mat-icon>edit</mat-icon></button>`,
+            `<button matMiniFab${cls} aria-label="Modifier"><mat-icon>edit</mat-icon></button>`,
+            `<button matFab extended${cls}><mat-icon>edit</mat-icon>Modifier</button>`,
+          ];
+        }).join('\n'),
+      },
+    },
+  },
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto repeat(3, auto); gap: 16px 32px; align-items: center">

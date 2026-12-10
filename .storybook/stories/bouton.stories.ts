@@ -11,7 +11,10 @@ import preview from '../preview';
 const meta = preview.meta({
   title: 'Boutons et indicateurs/Boutons/Bouton',
   component: MatButton,
+  tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatButton, MatIcon] })],
+  // Propriétés internes de MatButton, sans intérêt pour l'intégrateur : masquées du tableau des contrôles.
+  argTypes: Object.fromEntries(['appearance', '_appearance', 'setAppearance'].map((name) => [name, { table: { disable: true } }])),
   parameters: { layout: 'centered' },
 });
 
@@ -46,7 +49,7 @@ function playgroundParts({ style, color, size, state, icon, label, iconName }: P
 }
 
 /**
- * Tous les axes en contrôles : style, couleur, taille, état, icône. Le code d'intégration du bouton s'affiche dessous.
+ * Tous les axes en contrôles : style, couleur, taille, état, icône. Le code d'intégration s'affiche dans « Show code » de la page Docs.
  * Les états survol, appui et focus ne peuvent pas être forcés par Storybook : survoler, cliquer ou tabuler le bouton.
  * Sans le thème « Design system » (barre d'outils), Material applique son rendu par défaut.
  */
@@ -61,22 +64,34 @@ export const Playground = meta.story({
     label: { control: 'text' },
     iconName: { control: 'text', description: 'Nom Material Symbols' },
   },
+  parameters: {
+    docs: {
+      source: {
+        transform: (_code: string, { args }: { args: unknown }) => {
+          const { open, icon, label } = playgroundParts(args as PlaygroundArgs);
+          return [open, icon && `  ${icon}`, `  ${label}`, '</button>'].filter(Boolean).join('\n');
+        },
+      },
+    },
+  },
   render: (args) => {
     const { open, icon, label } = playgroundParts(args as unknown as PlaygroundArgs);
-    return {
-      props: { code: [open, icon && `  ${icon}`, `  ${label}`, '</button>'].filter(Boolean).join('\n') },
-      template: `
-        <div style="display: grid; gap: 24px; justify-items: center; min-width: 360px">
-          ${open}${icon}${label}</button>
-          <pre style="justify-self: stretch; margin: 0; padding: 12px 16px; overflow: auto; border-radius: var(--mat-sys-corner-small); background: var(--mat-sys-surface-container); color: var(--mat-sys-on-surface); font: 13px/1.5 ui-monospace, Consolas, monospace"><code>{{ code }}</code></pre>
-        </div>
-      `,
-    };
+    return { template: `${open}${icon}${label}</button>` };
   },
 });
 
 /** Une ligne par couleur, une colonne par style. La première ligne (primary) n'a aucune classe. */
 export const Colors = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: [
+          `<!-- matButton : ${STYLES.join(' | ')} -->`,
+          ...COLORS.map((color) => `<button matButton="filled"${color ? ` class="${color}"` : ''}>${label(color, 'primary')}</button>`),
+        ].join('\n'),
+      },
+    },
+  },
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto repeat(5, auto); gap: 16px 24px; align-items: center">
@@ -92,6 +107,18 @@ export const Colors = meta.story({
 
 /** Une ligne par taille, une colonne par style, avec icône. La taille medium n'a aucune classe. */
 export const Sizes = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        code: [
+          `<!-- matButton : ${STYLES.join(' | ')} -->`,
+          ...SIZES.map(
+            (size) => `<button matButton="filled"${size ? ` class="${size}"` : ''}><mat-icon>star</mat-icon>${label(size, 'medium')}</button>`,
+          ),
+        ].join('\n'),
+      },
+    },
+  },
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto repeat(5, auto); gap: 16px 24px; align-items: center">
