@@ -39,7 +39,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
         composants: [
           { label: 'Bouton', icon: 'smart_button', api: 'matButton', story: 'boutons-et-indicateurs-boutons-bouton--playground' },
           { label: 'FAB', icon: 'add_circle', api: 'matFab · matMiniFab', story: 'boutons-et-indicateurs-boutons-fab--playground' },
-          { label: 'Bouton icône', icon: 'favorite', api: 'matIconButton' },
+          { label: 'Bouton icône', icon: 'favorite', api: 'matIconButton', story: 'boutons-et-indicateurs-boutons-bouton-icône--playground' },
         ],
       },
       {

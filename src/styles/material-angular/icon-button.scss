@@ -1,0 +1,68 @@
+// Surcharges du bouton icône Angular Material pour le design system.
+// Source de vérité : la page /composants/bouton du catalogue (sections « Tailles » et « Couleurs ») ; classes en anglais.
+// Uniquement des jetons (`mat.icon-button-overrides`) posés par l'attribut public `matIconButton` et une classe du projet :
+// aucun sélecteur sur les classes internes de Material (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="secondary | tertiary | error | success | info | warning"` (primary = défaut du thème,
+//             aucune surcharge). Couleur de l'icône et du voile d'état, comme le style `text` de `matButton`.
+//   Taille  : `class="small | large"` (medium = défaut de Material : zone de 40 px, icône de 24 px, aucune classe).
+@use 'sass:list';
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+// Rôles de couleur. Les trois premiers viennent du thème Material (--mat-sys-*), les trois derniers
+// des familles du design system (--app-color-*).
+$roles: (
+  secondary: var(--mat-sys-secondary),
+  tertiary: var(--mat-sys-tertiary),
+  error: var(--mat-sys-error),
+  success: var(--app-color-success),
+  info: var(--app-color-info),
+  warning: var(--app-color-warning),
+);
+
+// Tailles : zone cliquable et icône (valeurs de la page du catalogue). Aucun jeton ne règle la taille du glyphe
+// de `mat-icon` : elle est posée sur l'élément public `mat-icon`.
+$sizes: (
+  small: (state-layer: 32px, icon: 18px),
+  large: (state-layer: 56px, icon: 32px),
+);
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les boutons icône hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $color in $roles {
+      [matIconButton].#{$name} {
+        @include mat.icon-button-overrides(
+          (
+            icon-color: $color,
+            state-layer-color: $color,
+          )
+        );
+      }
+    }
+
+    @each $name, $size in $sizes {
+      [matIconButton].#{$name} {
+        @include mat.icon-button-overrides(
+          (
+            state-layer-size: map.get($size, state-layer),
+            icon-size: map.get($size, icon),
+          )
+        );
+      }
+    }
+  }
+
+  // Taille du glyphe : hors couche, car les styles de `mat-icon` ne sont pas dans une couche
+  // et l'emporteraient sur une règle en couche.
+  @each $name, $size in $sizes {
+    [matIconButton].#{$name} mat-icon {
+      width: map.get($size, icon);
+      height: map.get($size, icon);
+      font-size: map.get($size, icon);
+    }
+  }
+}
