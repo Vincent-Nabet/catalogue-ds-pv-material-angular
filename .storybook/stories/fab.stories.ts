@@ -10,7 +10,9 @@ import preview from '../preview';
  */
 const meta = preview.meta({
   title: 'Boutons et indicateurs/Boutons/FAB',
-  component: MatFabButton,
+  // `component` retiré : avec lui, le serveur de snippets de Storybook 11 affiche « Incomplete snippet » sous chaque exemple
+  // (statut standalone de MatFabButton non détecté, contrôles qui ne sont pas des entrées). Pour revenir en arrière : décommenter.
+  // component: MatFabButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatFabButton, MatMiniFabButton, MatIcon] })],
   // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatFabButton.

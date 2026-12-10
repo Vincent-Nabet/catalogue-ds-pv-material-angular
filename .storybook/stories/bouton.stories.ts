@@ -10,7 +10,9 @@ import preview from '../preview';
  */
 const meta = preview.meta({
   title: 'Boutons et indicateurs/Boutons/Bouton',
-  component: MatButton,
+  // `component` retiré : avec lui, le serveur de snippets de Storybook 11 affiche « Incomplete snippet » sous chaque exemple
+  // (statut standalone de MatButton non détecté, contrôles qui ne sont pas des entrées). Pour revenir en arrière : décommenter.
+  // component: MatButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatButton, MatIcon] })],
   // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatButton.
