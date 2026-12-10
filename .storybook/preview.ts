@@ -1,10 +1,11 @@
-import { definePreview } from '@storybook/angular-vite';
+import { applicationConfig, definePreview } from '@storybook/angular-vite';
+import { provideHtmlClassTheme } from '@isagri/catalogue-fondations';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import '../src/styles.scss';
 import '../src/styles/themes-app/index.css';
 import { DocsContainerTheme } from './docs-container';
-import { DEFAULT_THEME_ID, DENSITIES, SCHEMES, THEMES } from '../src/app/core/theme/themes';
+import { DEFAULT_THEME_ID, DENSITIES, SCHEMES, THEMES, estDesignSystem } from './themes';
 
 /**
  * Les feuilles globales (`src/styles.scss`, thème du design system) sont importées ici : `storybook dev` (lancé
@@ -55,6 +56,8 @@ export default definePreview({
     },
   },
   decorators: [
+    // Thème lu sur `<html>` par les pages de @isagri/catalogue-fondations (aucun service du site).
+    applicationConfig({ providers: [provideHtmlClassTheme({ isDesignSystem: estDesignSystem })] }),
     (story, context) => {
       const { theme, scheme, density } = context.globals;
       appliquerTheme(theme, scheme, density);
