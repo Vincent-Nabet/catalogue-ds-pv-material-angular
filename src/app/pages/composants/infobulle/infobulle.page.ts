@@ -2,8 +2,7 @@ import { Component } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
 
 const SNIPPETS = {

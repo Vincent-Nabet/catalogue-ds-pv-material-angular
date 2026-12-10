@@ -5,8 +5,7 @@ import { MatTimepicker, MatTimepickerInput, MatTimepickerToggle } from '@angular
 import { injectColorFamilies } from '../../../core/tokens/color-families';
 import { ColorFamilyScope } from '../../../shared/color-family-scope/color-family-scope';
 import { OverlayFamily } from '../../../shared/color-family-scope/overlay-family';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
 
 const SNIPPETS = {

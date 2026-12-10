@@ -1,7 +1,10 @@
 import { Signal, computed, inject } from '@angular/core';
-import { ColorFamily, detectedColorFamilies } from './color-roles';
-import { injectIsDesignSystem } from './theme-key';
-import { TokenCatalog } from './token-catalog';
+import { injectIsDesignSystem } from '@isagri/catalogue-fondations';
+import {
+  ColorFamily,
+  detectedColorFamilies,
+  TokenCatalog,
+} from '@isagri/catalogue-fondations/tokens';
 
 /**
  * Variables intermédiaires d'une famille `--app-color-<id>`, nommées comme celles des rôles M3 de la

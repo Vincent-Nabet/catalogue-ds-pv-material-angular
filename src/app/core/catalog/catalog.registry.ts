@@ -44,7 +44,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     category: 'fondations',
     icon: 'palette',
     loadComponent: () =>
-      import('../../pages/fondations/couleurs/couleurs.page').then((m) => m.CouleursPage),
+      import('@isagri/catalogue-fondations/pages').then((m) => m.CouleursPage),
   },
   {
     id: 'typographie',
@@ -52,7 +52,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     category: 'fondations',
     icon: 'text_fields',
     loadComponent: () =>
-      import('../../pages/fondations/typographie/typographie.page').then((m) => m.TypographiePage),
+      import('@isagri/catalogue-fondations/pages').then((m) => m.TypographiePage),
   },
   {
     id: 'formes-espacements',
@@ -60,7 +60,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     category: 'fondations',
     icon: 'rounded_corner',
     loadComponent: () =>
-      import('../../pages/fondations/formes-espacements/formes-espacements.page').then((m) => m.FormesEspacementsPage),
+      import('@isagri/catalogue-fondations/pages').then((m) => m.FormesEspacementsPage),
   },
   {
     id: 'bouton',

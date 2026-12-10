@@ -2,8 +2,19 @@ import { Component, afterNextRender, computed, signal, viewChildren, ElementRef 
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { COLOR_PAIRS, COLOR_ROLES, ColorPair, PairKind, colorVar, pairGroup, pairLabel } from '../../../core/tokens/color-roles';
-import { Rgba, formatContrast, toHex } from '../../../core/tokens/contrast';
+import {
+  COLOR_PAIRS,
+  COLOR_ROLES,
+  ColorPair,
+  PairKind,
+  colorVar,
+  pairGroup,
+  pairLabel,
+  Rgba,
+  formatContrast,
+  toHex,
+  readColor,
+} from '@isagri/catalogue-fondations/tokens';
 import {
   FAMILIES,
   MODES,
@@ -14,7 +25,6 @@ import {
   familyLabel,
   summary,
 } from '../../../core/tokens/contrast-matrix';
-import { readColor } from '../../../core/tokens/read-css';
 
 const PAIR_ROLES = [...new Set(COLOR_PAIRS.flatMap((pair) => [pair.fg, pair.bg]))];
 

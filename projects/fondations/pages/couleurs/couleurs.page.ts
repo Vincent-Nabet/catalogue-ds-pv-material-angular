@@ -1,5 +1,12 @@
 import { Component, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
+import { injectIsDesignSystem, injectThemeKey } from '@isagri/catalogue-fondations';
+import {
+  MissingTokens,
+  Specimen,
+  SpecimenSection,
+  TokenBadge,
+} from '@isagri/catalogue-fondations/shared';
 import {
   COLOR_ROLES,
   ColorPair,
@@ -9,17 +16,17 @@ import {
   pairLabel,
   pairsOfGroup,
   unpairedRoles,
-} from '../../../core/tokens/color-roles';
-import { missing } from '../../../core/tokens/discover-tokens';
-import { Rgba, contrastRatio, formatContrast, toHex } from '../../../core/tokens/contrast';
-import { CellStatus, STATUS_VIEW, pairStatus } from '../../../core/tokens/contrast-matrix';
-import { readColor } from '../../../core/tokens/read-css';
-import { TokenCatalog } from '../../../core/tokens/token-catalog';
-import { injectIsDesignSystem, injectThemeKey } from '../../../core/tokens/theme-key';
-import { MissingTokens } from '../../../shared/missing-tokens/missing-tokens';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
-import { TokenBadge } from '../../../shared/token-badge/token-badge';
+  missing,
+  Rgba,
+  contrastRatio,
+  formatContrast,
+  toHex,
+  CellStatus,
+  STATUS_VIEW,
+  pairStatus,
+  readColor,
+  TokenCatalog,
+} from '@isagri/catalogue-fondations/tokens';
 
 const ALL_ROLES = COLOR_ROLES.flatMap((group) => group.roles);
 
