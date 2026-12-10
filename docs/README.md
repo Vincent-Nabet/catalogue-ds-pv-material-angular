@@ -14,6 +14,7 @@ Catalogue visuel des composants **Angular Material 22**, destiné aux designers 
 | [themes-et-styles.md](themes-et-styles.md) | Thèmes Material, modes, densité, polices, icônes, jetons CSS, styles du shell | on touche aux couleurs, à la typographie ou à `styles.scss` |
 | [qualite-et-accessibilite.md](qualite-et-accessibilite.md) | Lint, tests, budgets, accessibilité (axe-core), scripts `a11y` et `captures` | on valide un changement ou on corrige une violation |
 | [decisions-et-limites.md](decisions-et-limites.md) | Décisions prises, particularités d'Angular Material 22, limites connues, hors périmètre | on s'étonne d'un choix ou on rencontre un comportement inattendu |
+| [bibliotheque-fondations.md](bibliotheque-fondations.md) | Bibliothèque Angular `@isagri/catalogue-fondations` (pages Fondations, jetons, composants de présentation) : points d'entrée, ce que l'hôte fournit, build, limites | on touche aux pages Fondations, aux calculs de jetons ou aux composants `Specimen` |
 | [inspecteur-contraste.md](inspecteur-contraste.md) | Mode qui affiche le rapport de contraste de chaque texte (axe-core dans le navigateur) : usage, lecture des badges, fonctionnement, limites | on veut voir l'effet d'un thème sur le contraste, écran par écran |
 
 ### Construction des thèmes
@@ -41,6 +42,7 @@ Analyses de référence à la racine du dépôt (lecture seule) : `TOKENS-MD3.md
 ```bash
 npm start            # ng serve, http://localhost:4200
 npm run build        # ng build (production, budgets appliqués)
+npx ng build fondations   # construit la bibliothèque @isagri/catalogue-fondations (dist/fondations/)
 npm run lint         # ng lint
 npm test             # ng test (Vitest) ; ajouter -- --watch=false pour un seul passage
 npm run a11y -- --console   # erreurs console sur toutes les pages (rapide) ; sans --console : + audit axe-core, long, ciblé ou à la demande

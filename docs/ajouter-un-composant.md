@@ -27,8 +27,7 @@ La route, l'entrée de navigation, la carte d'accueil et le titre d'onglet sont 
 import { Component } from '@angular/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 
 const SNIPPETS = {
   decochee: `<mat-checkbox>Décochée</mat-checkbox>`,
@@ -134,7 +133,7 @@ Chaque page qui montre des rôles de couleur M3 (secondaire, tertiaire, erreur) 
 
 ## 6. Ajouter une paire ou un rôle de couleur (pages Fondations)
 
-Les pages Couleurs et Matrice de contraste lisent une source unique : `src/app/core/tokens/color-roles.ts`.
+Les pages Couleurs et Matrice de contraste lisent une source unique : `projects/fondations/tokens/color-roles.ts`.
 
 - **Une paire** = une ligne dans `COLOR_PAIRS` : `text('on-surface', 'secondary-container', 'Ligne sélectionnée du tableau')` (texte, seuil 4,5), ou `pair('outline', 'surface', 'interface', …)` (seuil 3) / `'decoratif'` (ratio affiché, sans seuil). Les rôles sont des suffixes (`on-primary`) ; la paire se range dans le groupe de son rôle de premier plan et apparaît partout (page Couleurs, matrice, résumés). Les paires « usages observés dans les composants » se complètent à la main quand l'[inspecteur de contraste](inspecteur-contraste.md) révèle une paire non couverte. Pas de `shadow` ni de `scrim` (transparents, donc sans ratio).
 - **Un rôle** = un suffixe dans un groupe de `COLOR_ROLES` (origine `md3` : lu en `--mat-sys-<suffixe>` sur le thème courant et en `--md-sys-color-<suffixe>` dans la matrice ; origine `design-system` : `--app-color-<suffixe>`, le préfixe étant `DS_PREFIX`). `color-roles.spec.ts` vérifie l'unicité et que chaque paire n'utilise que des rôles connus.
