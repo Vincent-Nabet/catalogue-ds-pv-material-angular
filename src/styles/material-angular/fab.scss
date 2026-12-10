@@ -3,10 +3,17 @@
 // Uniquement des jetons (`mat.fab-overrides`) posés par l'attribut public `matFab` / `matMiniFab` et une classe du projet :
 // aucun sélecteur sur les classes internes de Material (voir .claude/rules/material-angular-selecteurs.md).
 //
+//   Forme   : totalement ronde (maquette Figma) pour tous les FAB, sans classe : cercle pour `matFab` (56 px, taille
+//             par défaut de Material, identique à la maquette) et `matMiniFab` (40 px), pilule pour `matFab extended`
+//             (hauteur 56 px). Aucun jeton de taille n'existe côté Material : les dimensions ne sont pas surchargées.
+//   Icône   : 20 px (Material : 24 px), réglée sur `mat-icon` faute de jeton.
 //   Couleur : `class="secondary | tertiary | error | success | info | warning"` (primary = défaut du thème,
 //             aucune surcharge). Valable pour `matFab`, `matFab extended` et `matMiniFab`.
 @use 'sass:list';
 @use '@angular/material' as mat;
+
+// Taille de l'icône, identique pour `matFab`, `matMiniFab` et `matFab extended` (Material : 24 px).
+$icon-size: 20px;
 
 // Rôles de couleur : conteneur et texte sur conteneur. Les trois premiers viennent du thème Material (--mat-sys-*),
 // les trois derniers des familles du design system (--app-color-*).
@@ -37,10 +44,28 @@ $roles: (
 @mixin theme() {
   // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
   @layer material-angular {
+    :is([matFab], [matMiniFab]) {
+      @include mat.fab-overrides(
+        (
+          container-shape: var(--mat-sys-corner-full),
+          small-container-shape: var(--mat-sys-corner-full),
+          extended-container-shape: var(--mat-sys-corner-full),
+        )
+      );
+    }
+
     @each $name, $colors in $roles {
       :is([matFab], [matMiniFab]).#{$name} {
         @include -colors(list.nth($colors, 1), list.nth($colors, 2));
       }
     }
+  }
+
+  // Taille de l'icône (20 px, maquette Figma) : pas de jeton chez Material, on règle l'élément public `mat-icon`.
+  // Hors couche : les styles de `mat-icon` ne sont pas dans une couche et l'emporteraient sur une règle en couche.
+  :is([matFab], [matMiniFab]) mat-icon {
+    width: $icon-size;
+    height: $icon-size;
+    font-size: $icon-size;
   }
 }

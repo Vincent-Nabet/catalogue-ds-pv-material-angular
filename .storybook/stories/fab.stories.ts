@@ -5,7 +5,7 @@ import preview from '../preview';
 
 /**
  * Surcharges des FAB (`src/styles/material-angular/fab.scss`), thèmes du design system uniquement :
- * couleurs `secondary`, `tertiary`, `error`, `success`, `info`, `warning` (primary = défaut du thème),
+ * forme totalement ronde (cercle, pilule pour `extended`) et couleurs `secondary`, `tertiary`, `error`, `success`, `info`, `warning` (primary = défaut du thème),
  * pour `matFab`, `matFab extended` et `matMiniFab`.
  */
 const meta = preview.meta({
