@@ -79,7 +79,7 @@ import { INVENTAIRE, TOTAL_COMPOSANTS, TOTAL_AVEC_STORIES } from '../inventaire'
 
 ## Inventaire des composants
 
-Les composants sont rangés comme dans le menu du catalogue. Une carte cliquable ouvre les stories du composant ; une carte en pointillés n'a pas encore les siennes.
+Les composants sont rangés comme dans le menu du catalogue. Une carte cliquable ouvre la page Docs du composant ; une carte en pointillés n'a pas encore les siennes.
 
 {INVENTAIRE.map((categorie) => {
   const composants = categorie.familles.flatMap((f) => f.composants);
@@ -107,7 +107,7 @@ Les composants sont rangés comme dans le menu du catalogue. Une carte cliquable
                 </>
               );
               return c.story ? (
-                <AnchorMdx className="intro-card" key={c.label} href={`?path=/story/${c.story}`} target="_self">{contenu}</AnchorMdx>
+                <AnchorMdx className="intro-card" key={c.label} href={`?path=/docs/${c.story.split('--')[0]}--docs`} target="_self">{contenu}</AnchorMdx>
               ) : (
                 <div className="intro-card is-todo" key={c.label}>{contenu}</div>
               );

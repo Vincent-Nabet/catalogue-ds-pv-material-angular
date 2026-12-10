@@ -48,7 +48,7 @@ Le dossier « Boutons » ne contient que les trois types de boutons (simple, FAB
 
 ## Inventaire de la page Introduction (à tenir à jour)
 
-La page `.storybook/stories/introduction.mdx` affiche l'inventaire de tous les composants avec un lien vers leurs stories. Elle lit ses données dans **`.storybook/inventaire.ts`** (`INVENTAIRE`) : c'est la source de vérité de ce qui est « Stories » ou « À venir ». Les compteurs de la page sont calculés, ne jamais les écrire à la main.
+La page `.storybook/stories/introduction.mdx` affiche l'inventaire de tous les composants avec un lien vers leur **page Docs** (`?path=/docs/<titre-en-kebab>--docs`), pas vers une story : le lien est dérivé de `story` en retirant le suffixe `--<story>`. Elle lit ses données dans **`.storybook/inventaire.ts`** (`INVENTAIRE`) : c'est la source de vérité de ce qui est « Stories » ou « À venir ». Les compteurs de la page sont calculés, ne jamais les écrire à la main.
 
 **Dans la même tâche que la story, et sans attendre qu'on le demande**, mettre `inventaire.ts` à jour :
 
@@ -57,4 +57,4 @@ La page `.storybook/stories/introduction.mdx` affiche l'inventaire de tous les c
 - **Renommage ou déplacement d'un `title`, suppression d'un fichier, de l'export d'ouverture** : corriger ou retirer `story`, sinon le lien de la carte est cassé.
 - **Renommage d'une catégorie ou d'une page au registre** : aligner `label` et la catégorie.
 
-Avant de rendre la main, vérifier le résultat : ouvrir `http://localhost:6006/?path=/docs/introduction--docs`, contrôler que la carte du composant est cliquable (badge « Stories ») et que le clic ouvre la bonne story. Dire à l'utilisateur ce qui a changé dans l'inventaire.
+Avant de rendre la main, vérifier le résultat : ouvrir `http://localhost:6006/?path=/docs/introduction--docs`, contrôler que la carte du composant est cliquable (badge « Stories ») et que le clic ouvre la page Docs du bon composant. Dire à l'utilisateur ce qui a changé dans l'inventaire.
