@@ -6,6 +6,7 @@
 @use '@angular/material' as mat;
 @use './styles/themes-app/themes-app';
 @use './styles/material-angular/button' as material-button;
+@use './styles/material-angular/fab' as material-fab;
 
 $themes: (
   "azur": (
@@ -79,6 +80,7 @@ $selecteurs-themes-app: 'html.theme-importe';
 // évite de répéter chaque règle pour chacune des classes de thème.
 :is(#{$selecteurs-themes-app}) {
   @include material-button.theme();
+  @include material-fab.theme();
 }
 
 @for $i from 0 through 4 {

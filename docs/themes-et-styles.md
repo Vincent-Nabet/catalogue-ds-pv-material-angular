@@ -53,11 +53,12 @@ Mixins Sass « rôle de couleur appliqué à un composant Material » (`roles.ch
 
 ## Surcharges Angular Material `src/styles/material-angular/`
 
-Un fichier par composant Material officiel (pour l'instant `button.scss`), à côté de `themes-app/` dont il utilise les variables. Chaque fichier expose un mixin `theme()` écrit avec les mixins `mat.<composant>-overrides` (noms de jetons validés à la compilation) ; `styles.scss` l'inclut dans le bloc des thèmes du design system (`html.theme-app*`, `html.theme-importe`), donc les thèmes Angular Material prédéfinis ne sont pas touchés. Les règles de classe sont dans la couche CSS `material-angular` : une surcharge hors couche (classe de page, rôle de couleur `.secondaire`) garde toujours la main.
+Un fichier par composant Material officiel (pour l'instant `button.scss` et `fab.scss`), à côté de `themes-app/` dont il utilise les variables. Chaque fichier expose un mixin `theme()` écrit avec les mixins `mat.<composant>-overrides` (noms de jetons validés à la compilation) ; `styles.scss` l'inclut dans le bloc des thèmes du design system (`html.theme-app*`, `html.theme-importe`), donc les thèmes Angular Material prédéfinis ne sont pas touchés. Les règles de classe sont dans la couche CSS `material-angular` : une surcharge hors couche (classe de page, rôle de couleur `.secondaire`) garde toujours la main.
 
 | Fichier | Surcharge | Source |
 |---|---|---|
 | `button.scss` | Couleurs et tailles du bouton, par jetons `mat.button-overrides` (tableau ci-dessous) | page `/composants/bouton` ; tailles : Figma « Button 2 » |
+| `fab.scss` | Couleurs des FAB (`matFab`, `matFab extended`, `matMiniFab`), par jetons `mat.fab-overrides` | page `/composants/bouton` |
 
 **Bouton.** Aucun sélecteur sur une classe interne de Material : attribut `matButton` (écrit en dur, `matButton="filled"` : avec une liaison `[matButton]="…"` il n'est pas rendu dans le DOM et la surcharge ne s'applique pas) et classe du projet. Les surcharges valent pour les cinq styles (`text`, `filled`, `tonal`, `elevated`, `outlined`).
 
@@ -72,6 +73,8 @@ Un fichier par composant Material officiel (pour l'instant `button.scss`), à c�
 Rien n'est surchargé pour le survol, le focus, l'appui ni l'état désactivé : ils restent ceux de Material. Les trois familles du design system sont écrites dans la table `$roles` de `button.scss` : une nouvelle famille `--app-color-*` n'a **pas** de classe tant qu'on n'y ajoute pas une ligne.
 
 Les tailles (hauteur, marges, décalage de l'icône, typographie `label-small` / `label-medium` / `label-large`, icône de 14 / 16 / 20 px) viennent de la maquette Figma, contrôlées sur les boutons Primary. Medium est posé comme défaut sur `html` : **tous** les boutons des thèmes du design system le suivent sans classe, les thèmes Angular Material prédéfinis gardent le rendu Material. La hauteur par défaut n'est pas fixée (elle suit la densité du thème : 40 px en densité 0) ; seules `small` et `large` la fixent. La taille de l'icône est la seule propriété posée directement (sur `mat-icon`, hors couche : Material la règle hors couche). **Écart volontaire avec Figma :** la largeur minimale de 64 px de Material est conservée, donc un bouton `small` mesure 64 px de large (Figma : 62 px avec icône, 48 px sans).
+
+**FAB.** Mêmes classes de couleur que le bouton (`secondary`, `tertiary`, `error`, `success`, `info`, `warning` ; primary : aucune classe), mêmes jetons que la page : conteneur `*-container` et texte `on-*-container`, pour `matFab`, `matFab extended` et `matMiniFab`. Aucune taille n'est surchargée. Les six rôles sont écrits dans la table `$roles` de `fab.scss`, distincte de celle de `button.scss`.
 
 ## Combinaisons
 

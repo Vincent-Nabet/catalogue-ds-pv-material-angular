@@ -1,0 +1,46 @@
+// Surcharges des boutons d'action flottants (FAB) Angular Material pour le design system.
+// Source de vérité : la page /composants/bouton du catalogue (section « Couleurs ») ; classes en anglais.
+// Uniquement des jetons (`mat.fab-overrides`) posés par l'attribut public `matFab` / `matMiniFab` et une classe du projet :
+// aucun sélecteur sur les classes internes de Material (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="secondary | tertiary | error | success | info | warning"` (primary = défaut du thème,
+//             aucune surcharge). Valable pour `matFab`, `matFab extended` et `matMiniFab`.
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôles de couleur : conteneur et texte sur conteneur. Les trois premiers viennent du thème Material (--mat-sys-*),
+// les trois derniers des familles du design system (--app-color-*).
+$roles: (
+  secondary: (var(--mat-sys-secondary-container), var(--mat-sys-on-secondary-container)),
+  tertiary: (var(--mat-sys-tertiary-container), var(--mat-sys-on-tertiary-container)),
+  error: (var(--mat-sys-error-container), var(--mat-sys-on-error-container)),
+  success: (var(--app-color-success-container), var(--app-color-on-success-container)),
+  info: (var(--app-color-info-container), var(--app-color-on-info-container)),
+  warning: (var(--app-color-warning-container), var(--app-color-on-warning-container)),
+);
+
+@mixin -colors($container, $on-container) {
+  @include mat.fab-overrides(
+    (
+      container-color: $container,
+      foreground-color: $on-container,
+      state-layer-color: $on-container,
+      small-container-color: $container,
+      small-foreground-color: $on-container,
+      small-state-layer-color: $on-container,
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les FAB hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      :is([matFab], [matMiniFab]).#{$name} {
+        @include -colors(list.nth($colors, 1), list.nth($colors, 2));
+      }
+    }
+  }
+}
