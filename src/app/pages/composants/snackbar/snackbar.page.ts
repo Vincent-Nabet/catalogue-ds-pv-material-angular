@@ -10,8 +10,7 @@ import {
 } from '@angular/material/snack-bar';
 import { injectColorFamilies } from '../../../core/tokens/color-families';
 import { OverlayFamily } from '../../../shared/color-family-scope/overlay-family';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
 
 @Component({

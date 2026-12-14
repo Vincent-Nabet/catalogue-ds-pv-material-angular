@@ -14,7 +14,7 @@ Le menu de Storybook reprend celui du catalogue (`localhost:4200`), sans dossier
 
 `<catégorie>/<composant>` ou, si la famille en a besoin, `<catégorie>/<famille>/<composant>`.
 
-- **Catégorie** : le `label` exact de `CATALOG_CATEGORIES` dans `src/app/core/catalog/catalog.registry.ts` (« Boutons et indicateurs », « Formulaires », « Navigation », « Mise en page », « Popups et modales », « Données »). « Fondations » n'a pas de composant Material : pas de stories.
+- **Catégorie** : le `label` exact de `CATALOG_CATEGORIES` dans `src/app/core/catalog/catalog.registry.ts` (« Boutons et indicateurs », « Formulaires », « Navigation », « Mise en page », « Popups et modales », « Données »). « Fondations » (3 pages : Couleurs, Typographie, Formes et espacements) n'a pas de composant Material mais a ses stories : voir la section « Fondations » ci-dessous.
 - **Composant** : le `label` de l'entrée du registre (« Bouton bascule », « Barre d’outils »…), ou le nom du composant Material quand le registre n'a pas d'entrée dédiée (ex. « FAB »).
 - **Famille** : un dossier intermédiaire **uniquement** quand plusieurs composants distincts relèvent d'un même type. Aujourd'hui, une seule : **Boutons**. Ne pas créer un dossier pour un composant seul. Une nouvelle famille se décide avec l'utilisateur et s'ajoute à ce tableau.
 
@@ -38,6 +38,14 @@ Le menu de Storybook reprend celui du catalogue (`localhost:4200`), sans dossier
 | Données | | `Données/Tableau`, `Tri`, `Pagination` | |
 
 Le dossier « Boutons » ne contient que les trois types de boutons (simple, FAB, icône) : au catalogue, ce sont trois sections de l'unique page « Bouton » (« Boutons », « Boutons icône », « Boutons d’action flottants (FAB) »). « Bouton bascule » reste à côté, au niveau de la catégorie : c'est un composant Material à part, avec sa propre page au catalogue.
+
+## Fondations
+
+Les stories `Fondations/Couleurs`, `Fondations/Typographie` et `Fondations/Formes et espacements` (`fondations-<id>.stories.ts`) rendent les pages de la bibliothèque **`@isagri/catalogue-fondations`** (`projects/fondations/`, voir `docs/bibliotheque-fondations.md`), telles que le catalogue les affiche : pas de copie du code des pages dans `.storybook/`.
+
+- **Storybook ne dépend du site que par ses feuilles de styles** (`src/styles.scss`, `src/styles/themes-app/`, dont `families.ts` pour la liste des familles). Ne rien importer de `src/app/` dans `.storybook/` : le thème vient de `provideHtmlClassTheme()` (déclaré dans `preview.ts`) et la barre d'outils de `.storybook/themes.ts`.
+- Un export `Page` par fichier, mise en page `padded`, `render: () => ({ template: '<app-…-page />' })`. Pas de `autodocs` : la page est déjà son propre document.
+- Ajouter une famille de couleur, un jeton ou une paire de contraste ne demande **aucune** modification de ces stories.
 
 ## Conventions
 

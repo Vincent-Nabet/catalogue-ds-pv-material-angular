@@ -2,8 +2,7 @@ import { Component, computed } from '@angular/core';
 import { MatSlider, MatSliderRangeThumb, MatSliderThumb } from '@angular/material/slider';
 import { injectColorFamilies } from '../../../core/tokens/color-families';
 import { ColorFamilyScope } from '../../../shared/color-family-scope/color-family-scope';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
 
 /** Snippet d'une famille personnalisée, dérivé de son nom (la liste des familles est détectée, pas écrite à la main). */

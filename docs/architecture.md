@@ -34,30 +34,24 @@ src/
       i18n/intl-fr.ts               libellés français (paginator, datepicker, stepper)
       a11y/contrast-items.ts        résultats axe → éléments d'inspection (fonctions pures)
       a11y/contrast-inspector.ts    @Service : état de l'inspecteur de contraste + exécution d'axe (chargé à la demande)
-      tokens/                       pages Fondations et pages de composants (chargés en différé, jamais dans le bundle initial) :
-                                    contrast.ts (WCAG 2.x, fonctions pures), color-roles.ts (rôles et paires, source unique),
-                                    read-css.ts (lecture des valeurs dans le DOM), contrast-matrix.ts (matrice, régressions),
-                                    theme-key.ts (relecture au changement de thème ou de mode),
-                                    discover-tokens.ts (détection des variables --app-* du CSS chargé, fonctions pures),
-                                    token-catalog.ts (@Service : noms détectés, relus à chaque changement de thème),
-                                    color-families.ts (injectColorFamilies() : familles --app-color-* complètes, vides hors thème
-                                    Design system ; familyVariables(id) : variables --r-*), utilisé aussi par les pages de composants (lazy)
+      theme/fondations-theme.ts     fournisseur de `FONDATIONS_THEME` (contrat de thème de la bibliothèque), lit `ThemeService`
+      tokens/                       color-families.ts (injectColorFamilies() : familles --app-color-* complètes, vides hors thème
+                                    Design system ; familyVariables(id) : variables --r-*), utilisé par les pages de composants (lazy) ;
+                                    contrast-matrix.ts (matrice, régressions : dépend de la liste des thèmes, page débranchée).
+                                    Les autres utilitaires de jetons (contrast, color-roles, read-css, discover-tokens, token-catalog) sont dans la
+                                    bibliothèque : voir bibliotheque-fondations.md
     layout/
       shell/                 barre d'outils + sidenav + <router-outlet>
       theme-picker/          bouton + menu thème (dont la section « Thèmes importés ») / mode / densité
       contrast-inspector/    bouton « Contraste », panneau collant et calque de badges (inspecteur de contraste)
-    shared/
-      specimen/              cadre d'une variante + bouton snippet
-      specimen-section/      titre + grille de specimens
-      token-badge/           pastille « Jeton personnalisé » (variable `--app-*`) ou « Jeton MD3 », pour les pages Fondations
-      missing-tokens/        note « Jetons attendus mais absents du CSS chargé » (pages Fondations, mode design system)
-      snippet-dialog/        dialog « Code — … » avec bouton Copier
+    shared/                  (specimen, specimen-section, token-badge, missing-tokens, snippet-dialog : dans la bibliothèque,
+                              projects/fondations/shared/, import `@isagri/catalogue-fondations/shared`)
       color-family-scope/    directive ColorFamilyScope (pose --r-* d'une famille sur ses descendants, display: contents)
                              et @Service OverlayFamily (même chose sur le conteneur de la surcouche CDK)
     pages/
       accueil/accueil.ts
       themes-importes/               page /themes-importes (hors registre) : import d'un zip de tokens ou des deux zips de l'export Figma, liste et suppression
-      fondations/<id>/<id>.page.ts   3 pages Fondations (couleurs, typographie, formes-espacements) + matrice-contraste, non branchée au registre
+      fondations/matrice-contraste/  matrice-contraste.page.ts, non branchée au registre (les 3 pages Fondations sont dans la bibliothèque : projects/fondations/pages/)
       composants/<id>/<id>.page.ts   une page par composant (35)
   styles/_roles.scss         mixins « rôle de couleur » par composant (voir docs/themes-et-styles.md), résolu via `includePaths`
   styles/themes-<nom>/       GÉNÉRÉ par `npm run themes` (défaut : themes-app), ne pas éditer à la main :
@@ -90,7 +84,7 @@ interface CatalogEntry {
 
 Exports : `CATALOG_CATEGORIES` (ordre et libellés des catégories, `fondations` en tête), `CATALOG` (les 38 entrées, les 3 pages Fondations en premier), `COMPONENT_ENTRIES` (les 35 pages de composants, sans Fondations : compteur « composants » de l'accueil), `CATALOG_GROUPS` (catégories non vides avec leurs entrées, utilisé par la navigation et l'accueil).
 
-Les pages Fondations ont leur fichier dans `pages/fondations/` mais gardent l'URL `/composants/<id>` : routes, navigation, inspecteur de contraste et scripts (qui lisent le registre par expression régulière : garder le format `{ id: '…', label: '…', category: …`) suivent sans modification.
+Les pages Fondations ont leur fichier dans la bibliothèque (`projects/fondations/pages/`, chargées par `import('@isagri/catalogue-fondations/pages')`) mais gardent l'URL `/composants/<id>` : routes, navigation, inspecteur de contraste et scripts (qui lisent le registre par expression régulière : garder le format `{ id: '…', label: '…', category: …`) suivent sans modification.
 
 **Ajouter un composant = 1 entrée dans `CATALOG` + 1 page.** L'ordre des entrées dans le tableau est l'ordre d'affichage dans une catégorie.
 
@@ -152,7 +146,7 @@ Fonction : importer un zip de tokens (ou les deux zips de l'export natif de Figm
   `add` est **atomique** (CSS d'abord, puis index ; si l'index échoue, la clé CSS est retirée ; `QuotaExceededError` → `quota`) ; `remove` écrit l'index d'abord. La lecture est tolérante (JSON invalide, version inconnue, métadonnée mal formée → liste vide ; entrée sans clé CSS écartée) et ne lève jamais.
 - **`ThemeService`** : injecte `ImportedThemes` **avant** `read()` (un identifiant importé stocké est valide s'il est dans `THEMES` ou si `imported.has(id)`) ; `themeCourant` (computed : `ThemeInfo` du thème actif, quelle que soit sa source) ; l'`effect` retire aussi `theme-importe` et les classes `theme-imp-*`, puis, pour un thème importé, ajoute `theme-importe` et crée ou met à jour `<style id="catalogue-theme-importe">` (CSS du **seul** thème actif, retiré au retour à un autre thème) ; `removeImportedTheme(importId)` repasse d'abord à `DEFAULT_THEME_ID` si le thème actif en est un, puis supprime (la bascule est ici et non dans `ImportedThemes`, pour éviter une dépendance circulaire).
 - **Page `/themes-importes`** (lazy, **hors registre** : route dans `app.routes.ts`, pas d'entrée de menu ; le bouton « Contraste » y est absent comme sur l'accueil) : `themes-importes.ts` (titre et introduction, relie les deux sections), `import-form.ts` (`ImportForm` : zone de glisser-déposer (libellé du champ fichier natif `multiple`, masqué visuellement), 1 ou 2 archives (un fichier : signature d'origine de `genererThemeImporte` ; deux : tableau de sources), analyse, rapport, nom en **Signal Form**, enregistrement ; le jeton `THEME_GENERATOR` charge le générateur par `import()` et sert aussi de point de substitution en test), `imported-themes-list.ts` (`ImportedThemesList` : liste, confirmation en ligne, suppression). Le sélecteur n'importe statiquement ni `@angular/forms`, ni `fflate`, ni le générateur.
-- **`injectIsDesignSystem()`** (`core/tokens/theme-key.ts`) est vrai aussi pour un thème importé (les jetons `--app-*` y existent) : les pages Fondations montrent alors leurs sections réservées au design system.
+- **`injectIsDesignSystem()`** (bibliothèque ; côté site, `core/theme/fondations-theme.ts`) est vrai aussi pour un thème importé (les jetons `--app-*` y existent) : les pages Fondations montrent alors leurs sections réservées au design system.
 - **Lecture de `scripts/themes/` depuis `src/`** : `import('../../../../scripts/themes/navigateur.mjs')` fonctionne dans `ng build` et `ng test` sans `allowJs`, grâce au fichier de types `navigateur.d.mts` voisin (écrit à la main : deux surcharges de `genererThemeImporte`, `rapport.format` optionnel dans le type pour les doublures de test). Le générateur (adaptateur de l'export natif compris) et `fflate` forment un chunk différé distinct (≈ 32 kB), ni dans le bundle initial ni dans le chunk de la page.
 
 ## Composants partagés (`shared/`)
@@ -182,7 +176,7 @@ Données : `{ label, code }`. Affiche `<pre tabindex="0"><code>` (défilable, fo
 - `provideNativeDateAdapter()` + `MAT_DATE_LOCALE = 'fr-FR'` (datepicker et timepicker).
 - `provideAppInitializer` : `MatIconRegistry.setDefaultFontSetClass('material-symbols-outlined')` pour que `<mat-icon>` utilise Material Symbols au lieu de l'ancienne police Material Icons.
 
-## Pages Fondations : lecture des valeurs (`core/tokens/`)
+## Pages Fondations : lecture des valeurs (bibliothèque, `projects/fondations/tokens/`)
 
 Les quatre pages montrent des valeurs de jetons **lues dans le CSS réellement chargé**, sans fichier de données généré (le script `npm run themes` n'est pas concerné).
 

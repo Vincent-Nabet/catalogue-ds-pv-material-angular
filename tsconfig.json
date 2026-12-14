@@ -4,6 +4,12 @@
   "compileOnSave": false,
   "compilerOptions": {
     "noImplicitOverride": true,
+    "paths": {
+      "@isagri/catalogue-fondations": ["./projects/fondations/src/public-api.ts"],
+      "@isagri/catalogue-fondations/tokens": ["./projects/fondations/tokens/public-api.ts"],
+      "@isagri/catalogue-fondations/shared": ["./projects/fondations/shared/public-api.ts"],
+      "@isagri/catalogue-fondations/pages": ["./projects/fondations/pages/public-api.ts"]
+    },
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
@@ -26,6 +32,12 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/fondations/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/fondations/tsconfig.spec.json"
     }
   ]
 }

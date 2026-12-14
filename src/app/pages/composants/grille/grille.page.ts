@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { MatGridList, MatGridTile, MatGridTileFooterCssMatStyler, MatGridTileHeaderCssMatStyler } from '@angular/material/grid-list';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
 
 const SNIPPETS = {

@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Service, afterRenderEffect, inject, signal } from '@angular/core';
 import { DS_PREFIX } from './color-roles';
 import { declaredProperties } from './discover-tokens';
-import { injectThemeKey } from './theme-key';
+import { injectThemeKey } from '@isagri/catalogue-fondations';
 
 const sameNames = (a: ReadonlySet<string> | null, b: ReadonlySet<string> | null): boolean =>
   a === b || (a !== null && b !== null && a.size === b.size && [...a].every((name) => b.has(name)));

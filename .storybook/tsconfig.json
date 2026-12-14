@@ -7,6 +7,6 @@
     "moduleResolution": "bundler"
   },
   "exclude": ["../src/test.ts", "../src/**/*.spec.ts"],
-  "include": ["../src/**/*.ts", "./stories/**/*.ts", "./preview.ts"],
+  "include": ["../src/**/*.ts", "../projects/fondations/**/*.ts", "./stories/**/*.ts", "./preview.ts"],
   "files": ["./typings.d.ts"]
 }

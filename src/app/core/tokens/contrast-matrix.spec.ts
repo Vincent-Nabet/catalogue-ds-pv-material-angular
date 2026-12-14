@@ -1,5 +1,4 @@
-import { ColorPair } from './color-roles';
-import { Rgba } from './contrast';
+import { ColorPair, Rgba } from '@isagri/catalogue-fondations/tokens';
 import { MODES, ModeValues, buildMatrix, summary } from './contrast-matrix';
 
 const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };

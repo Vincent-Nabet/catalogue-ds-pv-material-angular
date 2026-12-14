@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { injectIsDesignSystem } from '../tokens/theme-key';
+import { fondationsTheme } from './fondations-theme';
 import { ImportedFamily, ImportedThemeMeta, ImportedThemes } from './imported-themes';
 import { ThemeService } from './theme.service';
 import { DEFAULT_THEME_ID } from './themes';
@@ -203,11 +203,11 @@ describe('ThemeService with imported themes', () => {
     });
   });
 
-  describe('injectIsDesignSystem', () => {
+  describe('fondationsTheme().isDesignSystem', () => {
     it('should be true for a design system theme and for an imported theme, false for Angular Material', () => {
       seed();
       const service = TestBed.inject(ThemeService);
-      const isDesignSystem = TestBed.runInInjectionContext(() => injectIsDesignSystem());
+      const isDesignSystem = TestBed.runInInjectionContext(() => fondationsTheme().isDesignSystem);
 
       expect(isDesignSystem()).toBe(true);
       service.theme.set('azur');

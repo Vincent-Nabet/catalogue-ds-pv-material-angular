@@ -20,15 +20,16 @@
 | `app/app.spec.ts` | création de l'application ; le `<header>` contient « Catalogue Material » |
 | `core/catalog/catalog.registry.spec.ts` | une route par entrée, `id` uniques, catégories connues, chaque entrée dans un groupe |
 | `core/theme/theme.service.spec.ts` | classes par défaut sur `<html>` (`theme-app-medium-contrast`, `scheme-light`, `density-0`), changement de classes, persistance et restauration, valeurs invalides ignorées |
-| `shared/specimen/specimen.spec.ts` | bouton snippet présent seulement avec un snippet, ouverture du dialog |
-| `shared/specimen-section/specimen-section.spec.ts` | description affichée, aucun paragraphe sans description, message standard avec `designSystemOnly` |
+| `projects/fondations/shared/specimen/specimen.spec.ts` | bouton snippet présent seulement avec un snippet, ouverture du dialog |
+| `projects/fondations/shared/specimen-section/specimen-section.spec.ts` | description affichée, aucun paragraphe sans description, message standard avec `designSystemOnly` |
 | `core/a11y/contrast-items.spec.ts` | conversion des résultats axe (statuts, tri, éléments ignorés), formatage et libellés de l'inspecteur de contraste |
 | `core/a11y/contrast-inspector.spec.ts` | service de l'inspecteur : activation, appel d'axe sur `main`, disponibilité limitée aux pages de composants, relance au changement de thème, fermeture pendant l'analyse, erreur |
-| `core/tokens/contrast.spec.ts` | noir/blanc = 21, olive `#86A315` sur `#FAFAF5` ≈ 2,76, analyse de `rgb()` / `rgba()`, alpha < 1 sans ratio, troncature (4,4999 → « 4,49 : 1 »), seuil à la frontière |
-| `core/tokens/color-roles.spec.ts` | ids de paires uniques, rôles connus, un seul groupe par rôle, 49 rôles MD3 + 15 du design system, pas de `shadow` / `scrim` en paire, seuil selon le type |
+| `projects/fondations/tokens/contrast.spec.ts` | noir/blanc = 21, olive `#86A315` sur `#FAFAF5` ≈ 2,76, analyse de `rgb()` / `rgba()`, alpha < 1 sans ratio, troncature (4,4999 → « 4,49 : 1 »), seuil à la frontière |
+| `projects/fondations/tokens/color-roles.spec.ts` | ids de paires uniques, rôles connus, un seul groupe par rôle, 49 rôles MD3 + 15 du design system, pas de `shadow` / `scrim` en paire, seuil selon le type |
 | `core/tokens/contrast-matrix.spec.ts` | statuts (ok, échec, sans seuil, absent), régression (élevé < moyen, même mode seulement, tolérance 0,01), Monochrome jamais en régression, résumé par mode |
-| `core/tokens/discover-tokens.spec.ts` | détection des variables (règle simple, `@media` / `@layer` / `@supports`, `@import`, feuille inaccessible ignorée, union des classes `theme-*`, préfixe, noms hors préfixe), classement des noms, différences d'ensembles dans l'ordre d'apparition |
-| `shared/missing-tokens/missing-tokens.spec.ts` | rien d'affiché sans jeton manquant, liste des jetons manquants |
+| `projects/fondations/src/lib/theme-key.spec.ts` | `provideHtmlClassTheme()` : contrat fourni, clé qui suit les classes de `<html>`, `isDesignSystem` selon le thème |
+| `projects/fondations/tokens/discover-tokens.spec.ts` | détection des variables (règle simple, `@media` / `@layer` / `@supports`, `@import`, feuille inaccessible ignorée, union des classes `theme-*`, préfixe, noms hors préfixe), classement des noms, différences d'ensembles dans l'ordre d'apparition |
+| `projects/fondations/shared/missing-tokens/missing-tokens.spec.ts` | rien d'affiché sans jeton manquant, liste des jetons manquants |
 | `color-roles.spec.ts` (ajouts) | `colorVar` d'un rôle hors liste avec origine explicite, variables attendues du design system, rôles détectés (rôles déjà listés et jetons hors couleur ignorés) |
 | `catalog.registry.spec.ts` (ajouts) | `fondations` en première catégorie avec 3 pages, `COMPONENT_ENTRIES` = 35 |
 | `core/theme/imported-themes.spec.ts` (26) | stockage des thèmes importés : ajout puis relecture après rechargement, clés (CSS à part, index sans CSS), plusieurs thèmes, suppression, plafond de 20, doublon de nom non vérifié par le service, 20 avertissements au plus, `QuotaExceededError` simulée (aucune clé ne reste, y compris quand seul l'index échoue), stockage indisponible, lecture tolérante (JSON corrompu, version inconnue, métadonnée mal formée, identifiant ou couleur d'aperçu invalides, entrée sans clé CSS), `infos` (libellés, groupe, une entrée par famille, nom en texte brut) ; `parseImportedThemeId` (valides dont famille à tirets, invalides) |

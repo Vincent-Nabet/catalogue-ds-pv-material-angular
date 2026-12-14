@@ -96,6 +96,41 @@
           }
         }
       }
+    },
+    "fondations": {
+      "projectType": "library",
+      "root": "projects/fondations",
+      "sourceRoot": "projects/fondations",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/fondations/tsconfig.lib.json"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/fondations/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/fondations/**/*.ts", "projects/fondations/**/*.html"],
+            "eslintConfig": "projects/fondations/eslint.config.js"
+          }
+        }
+      }
     }
   }
 }

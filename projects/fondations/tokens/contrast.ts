@@ -1,4 +1,12 @@
-import { formatRatio } from '../a11y/contrast-items';
+const ratioFormat = new Intl.NumberFormat('fr-FR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** `2.66` → `2,66 : 1` (même format que l'inspecteur de contraste du catalogue). */
+function formatRatio(ratio: number): string {
+  return `${ratioFormat.format(ratio)} : 1`;
+}
 
 export interface Rgba {
   r: number;

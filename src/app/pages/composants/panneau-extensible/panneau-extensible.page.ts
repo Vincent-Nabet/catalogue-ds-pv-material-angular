@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { MatAccordion, MatExpansionPanel, MatExpansionPanelDescription, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelActionRow, MatExpansionPanelContent } from '@angular/material/expansion';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 import { MatButton } from '@angular/material/button';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
 

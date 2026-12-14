@@ -1,13 +1,19 @@
 import { Component, ElementRef, afterRenderEffect, computed, inject, signal, viewChildren } from '@angular/core';
-import { DS_PREFIX } from '../../../core/tokens/color-roles';
-import { detectedIds, missing } from '../../../core/tokens/discover-tokens';
-import { formatCssValue, readValue } from '../../../core/tokens/read-css';
-import { TokenCatalog } from '../../../core/tokens/token-catalog';
-import { injectIsDesignSystem, injectThemeKey } from '../../../core/tokens/theme-key';
-import { MissingTokens } from '../../../shared/missing-tokens/missing-tokens';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
-import { TokenBadge } from '../../../shared/token-badge/token-badge';
+import { injectIsDesignSystem, injectThemeKey } from '@isagri/catalogue-fondations';
+import {
+  MissingTokens,
+  Specimen,
+  SpecimenSection,
+  TokenBadge,
+} from '@isagri/catalogue-fondations/shared';
+import {
+  DS_PREFIX,
+  detectedIds,
+  missing,
+  formatCssValue,
+  readValue,
+  TokenCatalog,
+} from '@isagri/catalogue-fondations/tokens';
 
 const CORNERS = ['none', 'extra-small', 'small', 'medium', 'large', 'extra-large', 'full'];
 const EXPRESSIVE_CORNERS = ['large-increased', 'extra-large-increased', 'extra-extra-large'];

@@ -1,6 +1,16 @@
 import { THEMES, ThemeId, themeInfo } from '../theme/themes';
-import { ColorPair, PairKind } from './color-roles';
-import { Rgba, contrastRatio, meetsMinimum } from './contrast';
+import {
+  CellStatus,
+  ColorPair,
+  PairKind,
+  Rgba,
+  STATUS_VIEW,
+  contrastRatio,
+  pairStatus,
+} from '@isagri/catalogue-fondations/tokens';
+
+export { STATUS_VIEW, pairStatus };
+export type { CellStatus };
 
 export type ModeScheme = 'light' | 'dark';
 
@@ -29,16 +39,6 @@ const PROGRESSION: readonly ThemeId[] = THEMES.filter((t) => t.group === 'design
 /** Tolérance sur l'écart entre deux familles avant de parler de régression. */
 const REGRESSION_TOLERANCE = 0.01;
 
-export type CellStatus = 'ok' | 'echec' | 'sans-seuil' | 'absent';
-
-/** Icône et texte d'un statut : il n'est jamais porté par la couleur seule. */
-export const STATUS_VIEW: Record<CellStatus, { icon: string; text: string }> = {
-  ok: { icon: 'check_circle', text: 'Conforme' },
-  echec: { icon: 'error', text: 'Insuffisant' },
-  'sans-seuil': { icon: 'remove_circle', text: 'Décoratif' },
-  absent: { icon: 'help', text: 'Indisponible' },
-};
-
 export interface MatrixCell {
   mode: Mode;
   /** Valeur brute ; `null` quand une des deux couleurs est absente ou transparente. */
@@ -56,17 +56,6 @@ export interface MatrixRow {
 
 /** Couleurs lues par mode : `values[mode.id][rôle]`. */
 export type ModeValues = Record<string, Record<string, Rgba | null>>;
-
-/** Statut d'une paire pour un rapport brut (`null` : une des deux couleurs est absente). */
-export function pairStatus(ratio: number | null, pair: ColorPair): CellStatus {
-  if (ratio === null) {
-    return 'absent';
-  }
-  if (pair.min === null) {
-    return 'sans-seuil';
-  }
-  return meetsMinimum(ratio, pair.min) ? 'ok' : 'echec';
-}
 
 export function buildMatrix(values: ModeValues, pairs: readonly ColorPair[]): MatrixRow[] {
   return pairs.map((pair) => {

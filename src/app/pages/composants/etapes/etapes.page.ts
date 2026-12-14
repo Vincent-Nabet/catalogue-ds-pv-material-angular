@@ -4,8 +4,7 @@ import { MatStep, MatStepper, MatStepperIntl, MatStepperNext, MatStepperPrevious
 import { StepperIntlFr } from '../../../core/i18n/intl-fr';
 import { injectColorFamilies } from '../../../core/tokens/color-families';
 import { ColorFamilyScope } from '../../../shared/color-family-scope/color-family-scope';
-import { Specimen } from '../../../shared/specimen/specimen';
-import { SpecimenSection } from '../../../shared/specimen-section/specimen-section';
+import { Specimen, SpecimenSection } from '@isagri/catalogue-fondations/shared';
 import { MatIcon } from '@angular/material/icon';
 import { ComposantRef } from '../../../shared/composant-ref/composant-ref';
 
