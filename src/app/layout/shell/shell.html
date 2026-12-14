@@ -14,7 +14,23 @@
     </a>
     <span class="espace"></span>
     <app-contrast-toggle />
-    <app-theme-picker />
+    <!--
+      Menu du sélecteur (mat-menu, overlay CDK) chargé hors du bundle initial, dès le premier
+      rendu ; en attente, un bouton identique (docs/decisions-et-limites.md § Budget initial).
+    -->
+    @defer (on immediate) {
+      <app-theme-picker />
+    } @placeholder {
+      <span>
+        <button matButton="tonal">
+          <mat-icon>palette</mat-icon>
+          <span class="apercu" [style.background-color]="themeCourant().color"></span>
+          <span class="libelle"
+            >Thème : <span class="nom">{{ themeCourant().label }}</span></span
+          >
+        </button>
+      </span>
+    }
   </mat-toolbar>
 </header>
 <mat-sidenav-container class="conteneur">
