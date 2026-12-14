@@ -77,14 +77,20 @@ Définitions communes :
    Alors le shell importe toujours `MatNavList` et `MatListItem` depuis `@angular/material/list`, le template contient toujours `mat-nav-list`, `mat-sidenav-container`, `mat-toolbar` et le sélecteur de thème ; et le tableau `routes` exporté par `src/app/app.routes.ts` a la même liste ordonnée de `path` que sur `main` (`''`, puis `composants/<id>` pour chaque entrée de `CATALOG` dans l'ordre du registre, `themes-importes`, `**` avec `redirectTo: ''`), chaque route de page gardant un `loadComponent` (lazy) ; les tests existants (`src/app/app.spec.ts` : création de l'application et titre du shell) passent sans modification.
 
 8. **Aucun changement visible : rendu**
-   Étant donné le build après le changement,
-   Quand on lance `npm run a11y -- --console` (erreurs console sur toutes les pages, sans axe-core) puis `npm run captures` dans au moins 2 thèmes, en clair et en sombre,
-   Alors aucune erreur console n'apparaît, et les captures du shell (barre d'outils, menu latéral, sélecteur de thème ouvert) et d'au moins une page de composant ne montrent aucune différence visuelle avec celles de `main`.
+   Étant donné un checkout de `main` et un checkout de la branche, chacun après `npm ci`, sur la même machine avec le même Chrome (`CHROME_PATH` identique) et aucun serveur déjà lancé sur le port 4300 (le script démarre alors lui-même `ng serve` et l'arrête),
+   Quand on lance dans chacun `npm run a11y -- --console`, puis exactement la même commande de captures, avec un dossier de sortie distinct :
+   `npm run captures -- --themes=app,azur --schemes=light,dark --routes=accueil,bouton,menu-lateral --out=captures/<main|branche>`
+   (thèmes `app` = design system et `azur` = Angular Material, modes clair et sombre, pages accueil, `composants/bouton` et `composants/menu-lateral`, densité 0 et largeur 1280 px par défaut : 12 fichiers `<page>-<thème>-<mode>.png`, chacun montrant aussi le shell, barre d'outils et menu latéral),
+   Alors :
+   - `npm run a11y -- --console` sort avec le code 0 et ne signale aucune erreur console, sur `main` comme sur la branche ;
+   - les deux dossiers contiennent les mêmes 12 noms de fichiers, et chaque PNG de la branche est **identique octet par octet** à son homologue de `main` (tolérance nulle), mesuré sans nouvelle dépendance par `cmp` ou par l'égalité des empreintes `sha256sum` (ou `crypto.createHash('sha256')` de Node) ;
+   - **contrôle de déterminisme** : avant la comparaison, la même commande lancée deux fois sur `main` (deux dossiers de sortie) donne des PNG identiques octet par octet. Si ce contrôle échoue (rendu non déterministe sur la machine), la comparaison n'est pas concluante : le signaler dans la PR avec les fichiers concernés, sans conclure à une régression ni à son absence.
+   **Vérification manuelle, hors tests automatisés** : `scripts/captures.mjs` n'ouvre aucun menu, le sélecteur de thème ouvert n'est donc pas capturé. Ouvrir à la main le sélecteur de thème (bouton de la barre d'outils) sur `main` et sur la branche, dans les thèmes `app` et `azur`, en clair et en sombre, et constater que le menu, ses sections et le lien « Importer et gérer les thèmes… » s'affichent à l'identique ; le noter dans la PR.
 
 9. **Lint, tests et Storybook au vert**
    Étant donné le code après le changement,
    Quand on lance `ng lint`, `ng test --watch=false` et `npm run build-storybook`,
-   Alors les trois sortent avec le code 0, sans test ajouté, supprimé ni ignoré.
+   Alors les trois sortent avec le code 0 ; aucun test existant n'est supprimé, modifié ni ignoré, et seuls les tests d'acceptation de cette spec sont ajoutés.
 
 10. **Documentation à jour**
     Étant donné la PR d'implémentation,
