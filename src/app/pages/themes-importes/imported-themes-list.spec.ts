@@ -195,7 +195,7 @@ describe('ImportedThemesList', () => {
 
       expect(service.theme()).toBe(DEFAULT_THEME_ID);
       expect(status()).toBe(
-        'Thème « Premier » supprimé. Retour au thème Design system, contraste moyen.',
+        'Thème « Premier » supprimé. Retour au thème Design system.',
       );
     });
   });

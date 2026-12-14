@@ -180,7 +180,7 @@ Les thèmes du design system du catalogue sont **dynamiques** : ils suivent les 
 - `families.ts` (généré avec les CSS, code en anglais : interface `DesignSystemFamily`, constante `DESIGN_SYSTEM_FAMILIES`) liste les familles : `id` (`app`, `app-medium-contrast`…), `label` (français), `preview` (couleur d'aperçu, primary clair), `isDefault` (famille par défaut), `progression` (appartenance à la progression du contraste). `core/theme/themes.ts` en tire les entrées du groupe « Design system » (sélecteur, compteur de l'accueil, `ThemeService`, matrice de contraste).
 - `_themes-app.scss` exporte `$classes` (les classes `theme-app[-<famille>]`) ; `src/styles.scss` boucle dessus (`@each`) pour inclure le mixin : plus de liste de classes écrite à la main.
 - `angular.json` : `src/styles/themes-app/index.css` ajouté à `styles` (variables `--md-sys-*`, `--app-*`).
-- Thème par défaut : `app-medium-contrast` s'il existe, sinon la famille par défaut (`DEFAULT_THEME_ID`).
+- Thème par défaut : `app` (famille Standard) si elle existe, sinon la première famille générée (`DEFAULT_THEME_ID`).
 - Le nom reste `app` pour le catalogue (les pages lisent des variables `--app-*`) ; si `--nom` change, adapter `styles.scss`, `angular.json` et l'import de `themes.ts`.
 - Coût : +34 kB au bundle initial (budget d'avertissement relevé à 880 kB).
 - Contrôle des contrastes obtenus : l'[inspecteur de contraste](inspecteur-contraste.md) du catalogue les affiche écran par écran.

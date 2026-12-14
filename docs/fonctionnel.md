@@ -19,11 +19,11 @@ Public : designers, intégrateurs, développeurs front. Langue de l'interface : 
 
 | Réglage | Valeurs | Défaut |
 |---|---|---|
-| Thème | Trois sous-menus : **Design system** (Standard, Contraste moyen, Contraste élevé, Monochrome), **Thèmes Angular Material** (Azur, Violet, Rose, Vert, Orange, Cyan) et **Thèmes importés** (voir plus bas) ; pastille de couleur + coche sur l'actif | Design system, contraste moyen |
+| Thème | Trois sous-menus : **Design system** (Standard, Contraste moyen, Contraste élevé, Monochrome), **Thèmes Angular Material** (Azur, Violet, Rose, Vert, Orange, Cyan) et **Thèmes importés** (voir plus bas) ; pastille de couleur + coche sur l'actif | Design system |
 | Mode | Clair, Sombre, Système | **Clair** |
 | Densité | 0 (par défaut), −1, −2, −3, −4 | 0 |
 
-Les préférences sont conservées dans `localStorage` (clé `catalogue-material-theme`). Le bouton affiche le thème courant (« Thème : Violet », « Thème : Design system, contraste moyen »). Sous 600 px, seul l'icône et la pastille restent visibles (le libellé reste lu par les lecteurs d'écran).
+Les préférences sont conservées dans `localStorage` (clé `catalogue-material-theme`). Le bouton affiche le thème courant (« Thème : Violet », « Thème : Design system »). Sous 600 px, seul l'icône et la pastille restent visibles (le libellé reste lu par les lecteurs d'écran).
 
 ## Thèmes importés
 
