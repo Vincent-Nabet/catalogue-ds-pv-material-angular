@@ -1,0 +1,36 @@
+// Styles du bouton du sélecteur de thème (pastille, nom, libellé masqué sur mobile).
+// Partagés par `ThemePicker` et par l'attente du shell (`@placeholder` du `@defer`
+// qui charge le menu du sélecteur hors du bundle initial) : les deux boutons doivent
+// s'afficher à l'identique. Voir docs/decisions-et-limites.md § Budget initial.
+@mixin bouton-theme {
+  .nom {
+    display: inline-block;
+    max-width: 32ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  .apercu {
+    vertical-align: middle;
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 8px;
+    border: 1px solid var(--mat-sys-outline);
+    border-radius: 50%;
+  }
+
+  @media (max-width: 599.98px) {
+    // Libellé conservé pour les technologies d'assistance, masqué visuellement.
+    .libelle {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

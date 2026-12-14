@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use '../theme-picker/bouton';
 
 :host {
   display: flex;
@@ -130,3 +131,6 @@ main {
     display: none;
   }
 }
+
+// Bouton d'attente du sélecteur de thème (`@placeholder`) : mêmes styles que `ThemePicker`
+@include bouton.bouton-theme;
