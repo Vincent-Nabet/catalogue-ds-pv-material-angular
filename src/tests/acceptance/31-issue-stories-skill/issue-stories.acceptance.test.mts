@@ -149,16 +149,17 @@ describe('Spec #31 — Procédure', () => {
     contientTout(s, ['AskUserQuestion', 'un seul tour', '-overrides'], 'section « Questions »');
   });
 
-  it('AC9 — Création : gh issue create --label enhancement après un go explicite, sans label factory:', () => {
+  it('AC9 — Création : gh issue create --label enhancement --label factory:intake après un go explicite, sans autre label factory:', () => {
     const s = skill();
     const m = modele();
     const c = sectionNonVide(s, 'Création', SKILL_MD);
     contientTout(c, ['gh issue create', 'go explicite'], 'section « Création »');
     for (const l of lignes(s).filter((x) => x.includes('gh issue create'))) {
       expect(l.includes('--label enhancement'), `ligne sans « --label enhancement » : ${l}`).toBe(true);
+      expect(l.includes('--label factory:intake'), `ligne sans « --label factory:intake » : ${l}`).toBe(true);
     }
     for (const [nom, texte] of [[SKILL_MD, s], [MODELE_MD, m]] as const) {
-      expect(texte.match(/--(add-)?label[ =]+["'\x60]?factory:/gi), `${nom} : label factory: posé`).toBeNull();
+      expect(texte.match(/--(add-)?label[ =]+["'\x60]?factory:(?!intake\b)/gi), `${nom} : autre label factory: posé`).toBeNull();
       expect(texte.includes('gh issue edit'), `${nom} : « gh issue edit » présent`).toBe(false);
       expect(texte.includes('gh label'), `${nom} : « gh label » présent`).toBe(false);
     }

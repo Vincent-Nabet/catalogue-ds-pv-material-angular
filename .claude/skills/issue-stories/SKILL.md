@@ -93,10 +93,10 @@ Montrer à l'utilisateur le titre et le corps complets du brouillon, puis attend
 Seulement après un go explicite sur le brouillon (les corrections demandées sont appliquées et le brouillon remontré avant) :
 
 ```sh
-gh issue create --label enhancement --title "Ajouter les stories {{article-libelle}} ({{titre-storybook}})" --body-file <fichier du brouillon>
+gh issue create --label enhancement --label factory:intake --title "Ajouter les stories {{article-libelle}} ({{titre-storybook}})" --body-file <fichier du brouillon>
 ```
 
-Le titre est celui du commentaire d'en-tête de `modele-issue.md`, placeholders remplacés : « Ajouter les stories de l'interrupteur (Formulaires/Interrupteur) ». Écrire le corps dans un fichier temporaire du répertoire de travail de la session (hors dépôt) et le passer par `--body-file`. Ne poser aucun autre label et ne pas modifier l'issue ensuite : le tri est fait par le mainteneur. Donner le lien de l'issue créée.
+Le titre est celui du commentaire d'en-tête de `modele-issue.md`, placeholders remplacés : « Ajouter les stories de l'interrupteur (Formulaires/Interrupteur) ». Écrire le corps dans un fichier temporaire du répertoire de travail de la session (hors dépôt) et le passer par `--body-file`. Le label `factory:intake` fait entrer l'issue dans la prochaine boucle de la factory : sans lui, elle n'est pas traitée. Ne poser aucun autre label (les autres `factory:*` et les `human:*` sont gérés par la factory et le mainteneur) et ne pas modifier l'issue ensuite. Donner le lien de l'issue créée.
 
 ## Limites
 
