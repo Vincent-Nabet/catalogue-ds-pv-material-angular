@@ -2,6 +2,7 @@
 paths:
   - ".storybook/stories/**"
   - ".storybook/inventaire.ts"
+  - ".storybook/main.ts"
 ---
 
 # Arborescence des stories
@@ -23,8 +24,8 @@ Le menu de Storybook reprend celui du catalogue (`localhost:4200`), sans dossier
 | Catégorie | Famille | Composant (titre complet) | Selecteur Material |
 |---|---|---|---|
 | Boutons et indicateurs | Boutons | `Boutons et indicateurs/Boutons/Bouton` | `matButton` |
-| | | `Boutons et indicateurs/Boutons/FAB` | `matFab`, `matMiniFab` |
 | | | `Boutons et indicateurs/Boutons/Bouton icône` | `matIconButton` |
+| | | `Boutons et indicateurs/Boutons/FAB` | `matFab`, `matMiniFab` |
 | | | `Boutons et indicateurs/Bouton bascule` | `mat-button-toggle` |
 | | | `Boutons et indicateurs/Badge` | `matBadge` |
 | | | `Boutons et indicateurs/Icône` | `mat-icon` |
@@ -37,7 +38,7 @@ Le menu de Storybook reprend celui du catalogue (`localhost:4200`), sans dossier
 | Popups et modales | | `Popups et modales/Boîte de dialogue`, `Feuille du bas`, `Snackbar`, `Infobulle` | |
 | Données | | `Données/Tableau`, `Tri`, `Pagination` | |
 
-Le dossier « Boutons » ne contient que les trois types de boutons (simple, FAB, icône) : au catalogue, ce sont trois sections de l'unique page « Bouton » (« Boutons », « Boutons icône », « Boutons d’action flottants (FAB) »). « Bouton bascule » reste à côté, au niveau de la catégorie : c'est un composant Material à part, avec sa propre page au catalogue.
+Le dossier « Boutons » ne contient que les trois types de boutons (simple, icône, FAB) : au catalogue, ce sont trois sections de l'unique page « Bouton » (« Boutons », « Boutons icône », « Boutons d’action flottants (FAB) »). « Bouton bascule » reste à côté, au niveau de la catégorie : c'est un composant Material à part, avec sa propre page au catalogue.
 
 ## Fondations
 
@@ -52,7 +53,8 @@ Les stories `Fondations/Couleurs`, `Fondations/Typographie` et `Fondations/Forme
 - Un fichier par entrée de l'arbre, dans `.storybook/stories/`, nommé d'après le composant en kebab-case sans accent (`bouton.stories.ts`, `fab.stories.ts`, `bouton-icone.stories.ts`).
 - Un fichier peut regrouper les directives d'un même composant Material (`matFab` et `matMiniFab` dans `fab.stories.ts`).
 - Changer un `title` change l'id de la story (`boutons-et-indicateurs-boutons-bouton`) : chercher les anciennes références avant de renommer.
-- Si le registre ajoute, renomme ou déplace une catégorie ou une page, mettre à jour ce tableau, les titres concernés **et l'inventaire** (section suivante).
+- Si le registre ajoute, renomme ou déplace une catégorie ou une page, mettre à jour dans la même tâche ce tableau, les titres concernés, **l'inventaire** (section suivante) **et `storySorts`** dans `.storybook/main.ts` : trois endroits à garder alignés sur `catalog.registry.ts` (`storySorts`, `inventaire.ts`, ce tableau).
+- **Ordre du menu** : `storySorts` de `.storybook/main.ts` (liste écrite en dur, libellés exacts, aucun import du registre) range Introduction, puis les catégories et les pages dans l'ordre de `CATALOG_CATEGORIES` et `CATALOG`. Storybook 11 ne lit pas le tri déclaré dans les paramètres de la preview : ne le déclarer que dans `main.ts`. Une story dont le `title` reprend un libellé de la liste se range seule ; un libellé absent ou mal écrit (accent, apostrophe `’`) range l'entrée en fin de niveau, sans erreur.
 
 ## Inventaire de la page Introduction (à tenir à jour)
 
@@ -64,5 +66,7 @@ La page `.storybook/stories/introduction.mdx` affiche l'inventaire de tous les c
 - **Composant absent de l'inventaire** (nouvelle page au catalogue, nouvelle famille) : ajouter l'entrée (`label`, `icon` Material Symbols repris du registre, `api` = sélecteur ou API Material réel) à la bonne catégorie, dans l'ordre du menu du catalogue.
 - **Renommage ou déplacement d'un `title`, suppression d'un fichier, de l'export d'ouverture** : corriger ou retirer `story`, sinon le lien de la carte est cassé.
 - **Renommage d'une catégorie ou d'une page au registre** : aligner `label` et la catégorie.
+
+L'ordre du menu se règle à part, dans `storySorts` de `.storybook/main.ts` : à garder aligné, avec `inventaire.ts`, sur `catalog.registry.ts` (mêmes catégories, mêmes pages, même ordre).
 
 Avant de rendre la main, vérifier le résultat : ouvrir `http://localhost:6006/?path=/docs/introduction--docs`, contrôler que la carte du composant est cliquable (badge « Stories ») et que le clic ouvre la page Docs du bon composant. Dire à l'utilisateur ce qui a changé dans l'inventaire.
