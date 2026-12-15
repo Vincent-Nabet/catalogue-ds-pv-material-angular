@@ -1,0 +1,106 @@
+---
+name: issue-stories
+description: Rédige l'issue GitHub des stories Storybook d'un composant Material du catalogue, sur le modèle de l'issue #30 (collecte du contexte, comparaison avec Figma, questions propres au composant), et ne la crée qu'après un go explicite. À lancer pour « crée l'issue des stories du composant <libellé> » ou /issue-stories <composant>.
+argument-hint: <composant (id du registre ou libellé)>
+---
+
+# Rédiger l'issue des stories d'un composant
+
+## Appel
+
+`/issue-stories <composant>`, où `<composant>` est l'`id` d'une entrée du registre (`interrupteur`, `case-a-cocher`…) ou son libellé (« Case à cocher »). La casse et les accents du libellé sont tolérés ; si le composant ne correspond à aucune entrée du registre, ou à plusieurs, s'arrêter et demander lequel est visé.
+
+Le résultat est une issue rédigée sur le gabarit `modele-issue.md` (dans ce dossier), tiré de l'issue #30 : mêmes sections, même périmètre, mêmes critères, avec les valeurs propres au composant. Le skill ne pose que les questions propres au composant : tout le reste est fixé ci-dessous.
+
+## Décisions figées
+
+Ces décisions valent pour toutes les issues de stories ; ne pas les remettre en question auprès de l'utilisateur.
+
+1. **Langue** : l'issue est rédigée en français (seuls les titres de section du gabarit, `What is the problem?` et `Evidence`, restent en anglais), comme les règles `.claude/rules/`.
+2. **Couleurs hors périmètre** : la couleur reste celle du thème intégré au catalogue ; pas de classes `secondary`, `success`…, ni de reprise des familles `--app-color-*`. Un écart de couleur avec Figma est noté dans « Hors périmètre », jamais corrigé.
+3. **Jetons uniquement** : un écart de taille ou de forme ne se corrige que par les jetons `mat.<composant>-overrides`, selon `.claude/rules/material-angular-selecteurs.md` (jamais de classe interne `.mat-mdc-*` ni `::ng-deep`). Si les jetons ne suffisent pas, s'arrêter et demander.
+4. **Figma par le MCP desktop seulement** : la maquette se lit avec le serveur MCP Figma desktop (fichier du design system ouvert chez l'utilisateur). Si le MCP est inaccessible, si la sélection est vide ou si le nœud du composant est introuvable, s'arrêter et alerter l'utilisateur : pas d'autre source (ni capture, ni URL, ni MCP distant, ni mémoire).
+5. **Aucune création sans go explicite** : l'issue n'est créée qu'après un go explicite de l'utilisateur sur le brouillon (« go », « crée-la »…). Une absence de réponse, une remarque ou une question n'est pas un go.
+
+## Procédure
+
+Suivre les étapes dans l'ordre. Ne rien écrire dans le dépôt : le skill lit, compare, demande, rédige et crée l'issue.
+
+### 1. Collecte du contexte
+
+Lire, pour le composant visé :
+
+- **Registre** `src/app/core/catalog/catalog.registry.ts` : `id`, `label`, catégorie (son `label` exact), `api` (sélecteur Material), icône.
+- **Page du catalogue** `src/app/pages/composants/<id>/<id>.page.ts` : les sections (`app-specimen-section`, `title`) et leurs exemples (`app-specimen`, `label`, `api`), qui deviennent les stories ; la section « Personnalisation (jetons) » éventuelle ; les entrées publiques utilisées, qui deviennent les contrôles du Playground.
+- **Inventaire** `.storybook/inventaire.ts` : l'entrée du composant (son `label`) et l'absence de champ `story`. Si le champ `story` est déjà renseigné, s'arrêter et le signaler.
+- **Stories existantes** `.storybook/stories/` : vérifier qu'aucun fichier ne couvre déjà le composant ; `bouton.stories.ts` sert de modèle.
+- **Règles** :
+  - `.claude/rules/storybook-arborescence.md` : le titre Storybook (`<catégorie>/<composant>` ou `<catégorie>/<famille>/<composant>`) d'après l'arbre cible ;
+  - `.claude/rules/storybook-code-integration.md` : `autodocs`, Playground, code d'intégration en littéral, `controls.include` ;
+  - `.claude/rules/material-angular-selecteurs.md` : surcharges par jetons uniquement.
+- **Jetons de Material** : `node_modules/@angular/material/<composant>/_m3-<composant>.scss` (tailles, formes, épaisseurs par défaut) et la classe Material du composant (`MatSlideToggle`, `MatCheckbox`…) dans `node_modules/@angular/material/<composant>/`.
+- **Surcharges existantes** : `src/styles/material-angular/` (un fichier par composant), pour savoir si une surcharge existe déjà.
+
+Repérer les cas particuliers qui changent le périmètre ou les tests :
+
+- composant à **overlay** (menu, liste déroulante, autocomplétion, sélecteur de date, infobulle, boîte de dialogue…) : le panneau s'ouvre hors du canvas, les tests `play` doivent l'ouvrir et le chercher dans le document ;
+- composant de **formulaire** (champ, case à cocher, bouton radio, curseur…) : l'intégration à un formulaire (Signal Forms) est hors périmètre par défaut ;
+- composant qui demande des fournisseurs (libellés français de `core/i18n/intl-fr.ts`, adaptateur de dates) ou des données (tableau, arbre) ;
+- composant sans entrée dédiée au registre, ou famille de composants (règle d'arborescence).
+
+### 2. Comparaison avec Figma
+
+Avec le serveur MCP Figma desktop uniquement :
+
+1. Demander à l'utilisateur de sélectionner le composant dans le fichier du design system ouvert dans Figma, ou de donner son nœud (`<nombre>:<nombre>`) ; ne jamais réutiliser un nœud d'une autre issue.
+2. `get_metadata` sur la sélection ou le nœud : nom du composant, liste des variantes (propriétés et valeurs).
+3. `get_design_context` (et `get_screenshot` au besoin) sur le nœud : dimensions, arrondis, contours, espacements, tailles d'icône et de halo.
+4. Comparer aux jetons par défaut du fichier `_m3-<composant>.scss` :
+   - **taille** (hauteur, largeur, poignée, icône, halo d'état) ;
+   - **forme** (arrondis, contour, épaisseur) ;
+   - **couleur** : relever les écarts seulement pour les citer en « Hors périmètre » (décision figée 2).
+5. Dresser la liste des écarts de taille et de forme, valeur Figma contre valeur Material.
+
+Si le MCP est inaccessible, si la sélection est vide ou si le nœud est introuvable : s'arrêter et alerter l'utilisateur, sans continuer avec une autre source.
+
+Le nœud n'est jamais écrit dans ce skill ni dans le gabarit : il est propre à chaque issue et va dans `{{noeud-figma}}`.
+
+### 3. Questions à l'utilisateur
+
+Poser en un seul tour, avec un seul appel `AskUserQuestion` (4 questions au plus), uniquement les questions propres au composant que la collecte et Figma n'ont pas tranchées :
+
+- pour chaque écart de taille ou de forme : le corriger par jetons `mat.<composant>-overrides` (fichier `src/styles/material-angular/<composant>.scss`) ou le laisser hors périmètre ;
+- les contrôles du Playground quand le choix n'est pas évident (entrées secondaires, états) ;
+- les stories à reprendre quand une section de la page ne se transpose pas (exemple dépendant du site, overlay, données) ;
+- un cas particulier repéré à la collecte (formulaire, fournisseurs, famille).
+
+Recommander une option par question (la première, marquée « (Recommandé) »). Sans écart ni doute, ne poser aucune question et le dire. Ne pas redemander ce que les décisions figées tranchent.
+
+### 4. Rédaction du brouillon
+
+Partir de `modele-issue.md` :
+
+- remplacer chaque placeholder `{{…}}` par la valeur du composant, par exemple `{{libelle}}` (libellé du registre), `{{id}}` (id du registre), `{{api}}` (sélecteur Material), `{{titre-storybook}}` (titre selon la règle d'arborescence), `{{noeud-figma}}` (nœud Figma), `{{fichier-jetons}}` (chemin `@angular/material/<composant>/_m3-<composant>.scss`), `{{classe-material}}`, `{{fichier-material}}`, `{{nom-figma}}`, `{{variantes-figma}}`, `{{bilan-comparaison}}`, `{{article-libelle}}` (« de l'interrupteur », « de la case à cocher ») ;
+- remplacer chaque consigne entre crochets par le texte du composant, d'après la collecte, Figma et les réponses ;
+- garder les sections dans l'ordre et sans les renommer ; ne retirer que le commentaire d'en-tête ;
+- vérifier qu'aucun `{{` ni `[` de consigne ne reste.
+
+Montrer à l'utilisateur le titre et le corps complets du brouillon, puis attendre.
+
+### 5. Création de l'issue
+
+Seulement après un go explicite sur le brouillon (les corrections demandées sont appliquées et le brouillon remontré avant) :
+
+```sh
+gh issue create --label enhancement --title "Ajouter les stories <article> <libellé> (<titre Storybook>)" --body-file <fichier du brouillon>
+```
+
+Écrire le corps dans un fichier temporaire du répertoire de travail de la session (hors dépôt) et le passer par `--body-file`. Ne poser aucun autre label et ne pas modifier l'issue ensuite : le tri est fait par le mainteneur. Donner le lien de l'issue créée.
+
+## Limites
+
+- Le skill n'écrit pas les stories : aucun fichier sous `.storybook/stories/`, ni `.storybook/inventaire.ts`, ni surcharge de styles. Ces changements sont l'objet de l'issue.
+- Il ne modifie pas les règles `.claude/rules/` ni les autres skills ; une règle qui manque se signale à l'utilisateur.
+- Il ne traite qu'un composant par appel.
+- Sans le MCP Figma desktop, il ne peut pas aboutir (décision figée 4).
+- Il ne commite rien et ne crée pas de branche.
