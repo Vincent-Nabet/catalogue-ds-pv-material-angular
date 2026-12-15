@@ -84,10 +84,10 @@ Définitions communes :
    Quand on y cherche l'outil et la consigne,
    Alors elle contient `AskUserQuestion`, `un seul tour` et `-overrides` (choix : corriger un écart par jetons ou le laisser hors périmètre).
 
-9. **Création : `gh issue create --label enhancement` après un go explicite, sans label `factory:`**
+9. **Création : `gh issue create --label enhancement --label factory:intake` après un go explicite, sans autre label `factory:`**
    Étant donné SKILL,
    Quand on cherche les commandes `gh`,
-   Alors la section « Création » contient `gh issue create` et `go explicite` ; **chaque** ligne de SKILL qui contient `gh issue create` contient aussi `--label enhancement` ; et ni SKILL ni MODÈLE n'ont de correspondance pour `--(add-)?label[ =]+["'\x60]?factory:` (casse ignorée), `gh issue edit` ni `gh label`.
+   Alors la section « Création » contient `gh issue create` et `go explicite` ; **chaque** ligne de SKILL qui contient `gh issue create` contient aussi `--label enhancement` et `--label factory:intake` ; et ni SKILL ni MODÈLE n'ont de correspondance pour `--(add-)?label[ =]+["'\x60]?factory:(?!intake\b)` (casse ignorée : aucun autre label `factory:`), `gh issue edit` ni `gh label`.
 
 10. **Limites du skill**
     Étant donné SKILL,
