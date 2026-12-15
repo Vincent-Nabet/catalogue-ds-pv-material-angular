@@ -80,7 +80,7 @@ Recommander une option par question (la première, marquée « (Recommandé) »)
 
 Partir de `modele-issue.md` :
 
-- remplacer chaque placeholder `{{…}}` par la valeur du composant, par exemple `{{libelle}}` (libellé du registre), `{{id}}` (id du registre), `{{api}}` (sélecteur Material), `{{titre-storybook}}` (titre selon la règle d'arborescence), `{{noeud-figma}}` (nœud Figma), `{{fichier-jetons}}` (chemin `@angular/material/<composant>/_m3-<composant>.scss`), `{{classe-material}}`, `{{fichier-material}}`, `{{nom-figma}}`, `{{variantes-figma}}`, `{{bilan-comparaison}}`, `{{article-libelle}}` (« de l'interrupteur », « de la case à cocher ») ;
+- remplacer chaque placeholder `{{…}}` par la valeur du composant, par exemple `{{libelle}}` (libellé du registre), `{{id}}` (id du registre), `{{api}}` (sélecteur Material), `{{titre-storybook}}` (titre selon la règle d'arborescence), `{{noeud-figma}}` (nœud Figma), `{{fichier-jetons}}` (chemin `@angular/material/<composant>/_m3-<composant>.scss`), `{{classe-material}}`, `{{fichier-material}}`, `{{nom-figma}}`, `{{variantes-figma}}`, `{{bilan-comparaison}}`, `{{article-libelle}}` (libellé en minuscules précédé de « de l' », « de la » ou « du » selon le genre, pour le titre : « de l'interrupteur », « de la case à cocher »), `{{le-libelle}}` (libellé en minuscules précédé de l'article défini, avec une majuscule initiale car il ouvre la phrase : « L'interrupteur », « La case à cocher ») ;
 - remplacer chaque consigne entre crochets par le texte du composant, d'après la collecte, Figma et les réponses ;
 - garder les sections dans l'ordre et sans les renommer ; ne retirer que le commentaire d'en-tête ;
 - vérifier qu'aucun `{{` ni `[` de consigne ne reste.
@@ -92,10 +92,10 @@ Montrer à l'utilisateur le titre et le corps complets du brouillon, puis attend
 Seulement après un go explicite sur le brouillon (les corrections demandées sont appliquées et le brouillon remontré avant) :
 
 ```sh
-gh issue create --label enhancement --title "Ajouter les stories <article> <libellé> (<titre Storybook>)" --body-file <fichier du brouillon>
+gh issue create --label enhancement --title "Ajouter les stories {{article-libelle}} ({{titre-storybook}})" --body-file <fichier du brouillon>
 ```
 
-Écrire le corps dans un fichier temporaire du répertoire de travail de la session (hors dépôt) et le passer par `--body-file`. Ne poser aucun autre label et ne pas modifier l'issue ensuite : le tri est fait par le mainteneur. Donner le lien de l'issue créée.
+Le titre est celui du commentaire d'en-tête de `modele-issue.md`, placeholders remplacés : « Ajouter les stories de l'interrupteur (Formulaires/Interrupteur) ». Écrire le corps dans un fichier temporaire du répertoire de travail de la session (hors dépôt) et le passer par `--body-file`. Ne poser aucun autre label et ne pas modifier l'issue ensuite : le tri est fait par le mainteneur. Donner le lien de l'issue créée.
 
 ## Limites
 

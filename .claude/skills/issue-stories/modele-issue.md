@@ -7,7 +7,7 @@ Titre de l'issue : « Ajouter les stories {{article-libelle}} ({{titre-storybook
 
 ### What is the problem?
 
-Storybook ne propose pas encore {{article-libelle}} (`{{api}}`) : il apparaît « À venir » dans l'Introduction, alors que sa page existe au catalogue (https://ds-m3.isagri-pv.fr/composants/{{id}}).
+{{le-libelle}} (`{{api}}`) apparaît « À venir » dans l'Introduction de Storybook, alors que sa page existe au catalogue (https://ds-m3.isagri-pv.fr/composants/{{id}}).
 
 **Périmètre : les stories seulement.** Le composant « {{nom-figma}} » de Figma (nœud `{{noeud-figma}}`) a été comparé aux jetons par défaut de Material 22 (`{{fichier-jetons}}`) : {{bilan-comparaison}} Les couleurs restent celles du thème intégré au catalogue. [Sans écart retenu : « **Aucune surcharge de styles n'est donc à créer** (pas de `src/styles/material-angular/{{fichier-material}}.scss`). » Avec un écart corrigé : décrire le fichier `src/styles/material-angular/{{fichier-material}}.scss` et les jetons `mat.{{fichier-material}}-overrides` à poser.] Si un écart apparaissait au rendu, la règle `.claude/rules/material-angular-selecteurs.md` s'applique : jetons `mat.{{fichier-material}}-overrides` uniquement, sinon s'arrêter et demander.
 
