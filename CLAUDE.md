@@ -112,3 +112,8 @@ For every change to how the UI looks (you create, change, or delete a component,
 3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
 
 <!-- END:storybook-skills -->
+
+## Navigation web
+
+- Pour toute demande de type « que vois-tu sur <site> », « regarde cette page », « fais une capture », « teste ce site » ou « ouvre <url> », utiliser la skill `agent-browser` (rendu réel, capture d'écran) et **non** WebFetch : WebFetch ne récupère que le HTML, sans JavaScript ni rendu.
+- WebFetch / WebSearch uniquement pour lire du contenu texte statique (documentation, articles) quand l'aspect visuel et le JavaScript n'importent pas.
