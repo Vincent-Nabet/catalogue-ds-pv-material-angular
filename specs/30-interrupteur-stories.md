@@ -178,12 +178,12 @@ Définitions communes :
 16. **Inventaire : carte « Interrupteur » passée en « Stories »**
     Étant donné `.storybook/inventaire.ts`,
     Quand on lit `INVENTAIRE`,
-    Alors l'entrée « Interrupteur » de la catégorie « Formulaires » vaut exactement `{ label: 'Interrupteur', icon: 'toggle_off', api: 'mat-slide-toggle', story: 'formulaires-interrupteur--playground' }`, cet id existe dans `storybook-static/index.json`, l'inventaire compte toujours 37 cartes, dont **4** avec `story` (33 « À venir ») ; aucune autre entrée n'est modifiée (`git diff` de ce fichier : une seule ligne changée).
+    Alors l'entrée « Interrupteur » de la catégorie « Formulaires » vaut exactement `{ label: 'Interrupteur', icon: 'toggle_off', api: 'mat-slide-toggle', story: 'formulaires-interrupteur--playground' }`, cet id existe dans `storybook-static/index.json`, l'inventaire compte toujours 37 cartes, dont **4** avec `story` (33 « À venir ») ; aucune autre entrée n'est modifiée (`git diff origin/main...HEAD -- .storybook/inventaire.ts`, depuis la base commune avec `main` : une ligne retirée, une ligne ajoutée).
     Et quand on ouvre `iframe.html?id=introduction--docs&viewMode=docs`, la carte « Interrupteur » est un lien dont le `href` se termine par `?path=/docs/formulaires-interrupteur--docs`, avec le badge « Stories » (plus « À venir »), et l'en-tête de « Formulaires » affiche « 1 / 10 avec stories ».
 
 17. **Périmètre des fichiers**
     Étant donné la branche d'implémentation,
-    Quand on lance `git diff --name-only origin/main`,
+    Quand on lance `git diff --name-only origin/main...HEAD` (fichiers changés depuis la base commune avec `main` : un fichier fusionné sur `main` après la création de la branche, par exemple par #31, n'y figure pas),
     Alors, hors `specs/` et `src/tests/`, seuls `.storybook/stories/interrupteur.stories.ts` (créé) et `.storybook/inventaire.ts` sont modifiés : ni `src/app/`, ni `src/styles*`, ni `tokens/`, ni `src/styles/themes-*/`, ni `package.json`, ni `package-lock.json`, ni `.storybook/main.ts`, ni `.claude/`.
 
 18. **Contrôles du projet au vert**
@@ -217,7 +217,7 @@ Définitions communes :
 
 **Tests d'acceptation** (bot tests, `src/tests/acceptance/`, lancés par `npx vitest run --config src/tests/vitest.acceptance.config.mts`, environnement Node) :
 
-- critères 1, 4, 12, 16 (données), 17 : lecture de fichiers, `git diff` ; critère 14 : lignes ajoutées de `git diff origin/main...HEAD` (exclusions du critère), `git diff --quiet` et existence de fichier, sans `grep` sur l'état du dépôt ;
+- critères 1, 4, 12, 16 (données), 17 : lecture de fichiers, `git diff origin/main...HEAD` (base commune avec `main`, jamais la pointe de `main`) ; critère 14 : lignes ajoutées de `git diff origin/main...HEAD` (exclusions du critère), `git diff --quiet origin/main...HEAD` et existence de fichier, sans `grep` sur l'état du dépôt ;
 - critères 2, 3 : `storybook-static/index.json` après `npm run build-storybook`, ou `buildIndex` (déjà utilisé par les tests de #28) ;
 - critères 5 à 11, 13, 15, 16 (rendu) : `puppeteer-core` (Chrome trouvé comme dans `rendu-captures.acceptance.test.mts` : `CHROME_PATH` ou chemins connus ; test marqué « skipped » avec la raison s'il n'y en a pas) sur `storybook-static` servi en local ; `transform` du Playground appelé depuis la preview (store de la story) ou lu dans « Show code » de la page Docs ; fin de story par l'événement `storyFinished` / `sb-show-errordisplay` ; axe-core injecté dans l'iframe ;
 - critère 8 : `npx storybook tools docs show-story --storyId <id>` ;
