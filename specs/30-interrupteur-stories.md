@@ -29,7 +29,7 @@ Issue : [#30 « Ajouter les stories de l'interrupteur (Formulaires/Interrupteur)
 - Rendu : un `<button role="switch" type="button">` natif porte `aria-checked="true|false"` ; le texte projeté est dans un `<label for=…>` qui nomme le bouton (`aria-labelledby`), sauf si `aria-label` est posé. Deux `<svg aria-hidden="true">` (icônes allumé / éteint) sont rendus dans le bouton sauf avec `hideIcon`.
 - `disabled` seul : attribut `disabled` sur le bouton, `tabindex="-1"`, pas d'`aria-disabled`. `disabled` + `disabledInteractive` : pas d'attribut `disabled`, `aria-disabled="true"`, focalisable. Dans les deux cas `_handleClick()` ne bascule pas (`if (!this.disabled)`).
 - Bouton natif : Espace et Entrée déclenchent `click`, donc la bascule.
-- Jetons de forme (`slide-toggle/_m3-slide-toggle.scss`) : `track-shape` et `handle-shape` valent `corner-full` par défaut ; variables CSS `--mat-slide-toggle-track-shape` et `--mat-slide-toggle-handle-shape`. Aucune feuille du projet (`src/styles.scss`, `src/styles/`, `.storybook/`) ne définit de variable `--mat-slide-toggle-*`, et `src/styles/material-angular/` n'a pas de `slide-toggle.scss`.
+- Jetons de forme (`slide-toggle/_m3-slide-toggle.scss`) : `track-shape` et `handle-shape` valent `corner-full` par défaut ; variables CSS `--mat-slide-toggle-track-shape` et `--mat-slide-toggle-handle-shape`. Le projet a déjà un mixin de **couleur** pour l'interrupteur : `@mixin slide-toggle($role)` dans `src/styles/_roles.scss` (lignes 62-63, appelle `mat.slide-toggle-overrides` avec des jetons `selected-*-color` seulement), inclus sur des classes par la page `interrupteur.page.ts` (`roles.slide-toggle(secondary)`, `tertiary`, `error`, `custom`) ; il ne touche pas à la forme. Les jetons de forme `--mat-slide-toggle-track-shape` et `--mat-slide-toggle-handle-shape` ne sont définis nulle part dans le projet (`git grep -e '--mat-slide-toggle-'` hors `specs/` : aucune occurrence ; `track-shape` n'apparaît dans `src/` que dans les pages `interrupteur`, `curseur` et `barre-progression`, sur des classes ou dans des snippets), et `src/styles/material-angular/` n'a pas de `slide-toggle.scss` (seulement `button.scss`, `fab.scss`, `icon-button.scss`). Ces occurrences existent avant ce chantier : le critère 14 porte donc sur le diff, pas sur l'état du dépôt.
 
 ### Tests de stories : `/test-stories` n'est pas utilisable aujourd'hui (vérifié)
 
@@ -163,9 +163,12 @@ Définitions communes :
     La surcharge passe par `mat.slide-toggle-overrides` (règle `material-angular-selecteurs.md`, option 1) dans les `styles` d'un composant déclaré dans le fichier de stories (encapsulation émulée, comme `.carre` dans la page du catalogue). Si le SCSS inline n'est pas compilé dans `.storybook/`, repli autorisé : `styles` renvoyés par le `render` de la story (portée limitée au composant de la story) avec les deux propriétés CSS que produit le mixin. Dans les deux cas, aucun sélecteur de classe interne (`.mat-mdc-*`, `.mdc-*`), ni `::ng-deep`, ni `:root`/`html`/`body`.
 
 14. **Aucune fuite de styles hors de la story**
-    Étant donné la branche d'implémentation,
-    Quand on cherche `slide-toggle-overrides`, `--mat-slide-toggle-` et `track-shape` dans `src/styles.scss`, `src/styles/` et `.storybook/` (hors `interrupteur.stories.ts`),
-    Alors il n'y a aucune occurrence ; `src/styles/material-angular/slide-toggle.scss` n'existe pas ; `.storybook/preview.ts` et `.storybook/preview-head.html` sont inchangés (`git diff origin/main` vide pour ces deux fichiers).
+    Étant donné la branche d'implémentation (le contrôle porte sur le **diff** depuis `main`, pas sur l'état du dépôt : `src/styles/_roles.scss` contient déjà `mat.slide-toggle-overrides` dans `@mixin slide-toggle($role)`, et `src/app/pages/composants/interrupteur/interrupteur.page.ts` contient déjà `slide-toggle-overrides` et `track-shape` ; ces lignes pré-existantes ne comptent pas),
+    Quand on lance `git diff origin/main...HEAD -- . ':(exclude).storybook/stories/interrupteur.stories.ts' ':(exclude)specs' ':(exclude)src/tests'` (diff depuis la base commune avec `main`, lignes des `specs/` et `src/tests/` exclues) et qu'on garde les lignes ajoutées (qui commencent par `+`, hors en-têtes `+++`),
+    Alors aucune de ces lignes ne contient `slide-toggle-overrides`, `--mat-slide-toggle-` ni `track-shape` (0 ligne) ;
+    et `git diff --quiet origin/main...HEAD -- src/styles/_roles.scss src/styles/material-angular/ .storybook/preview.ts .storybook/preview-head.html` sort avec le code 0 (ces fichiers et ce dossier sont inchangés) ;
+    et le fichier `src/styles/material-angular/slide-toggle.scss` n'existe pas.
+    Une implémentation conforme (seuls `.storybook/stories/interrupteur.stories.ts` et `.storybook/inventaire.ts` modifiés hors `specs/` et `src/tests/`, critère 17) passe ce critère : la seule ligne ajoutée à `inventaire.ts` (critère 16) ne contient aucune des trois chaînes.
 
 15. **Accessibilité : axe sans violation, Design system clair et sombre**
     Étant donné le Storybook construit,
@@ -214,7 +217,7 @@ Définitions communes :
 
 **Tests d'acceptation** (bot tests, `src/tests/acceptance/`, lancés par `npx vitest run --config src/tests/vitest.acceptance.config.mts`, environnement Node) :
 
-- critères 1, 4, 12, 14, 16 (données), 17 : lecture de fichiers, `git diff` ;
+- critères 1, 4, 12, 16 (données), 17 : lecture de fichiers, `git diff` ; critère 14 : lignes ajoutées de `git diff origin/main...HEAD` (exclusions du critère), `git diff --quiet` et existence de fichier, sans `grep` sur l'état du dépôt ;
 - critères 2, 3 : `storybook-static/index.json` après `npm run build-storybook`, ou `buildIndex` (déjà utilisé par les tests de #28) ;
 - critères 5 à 11, 13, 15, 16 (rendu) : `puppeteer-core` (Chrome trouvé comme dans `rendu-captures.acceptance.test.mts` : `CHROME_PATH` ou chemins connus ; test marqué « skipped » avec la raison s'il n'y en a pas) sur `storybook-static` servi en local ; `transform` du Playground appelé depuis la preview (store de la story) ou lu dans « Show code » de la page Docs ; fin de story par l'événement `storyFinished` / `sb-show-errordisplay` ; axe-core injecté dans l'iframe ;
 - critère 8 : `npx storybook tools docs show-story --storyId <id>` ;
