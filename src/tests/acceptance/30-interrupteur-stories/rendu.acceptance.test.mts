@@ -108,13 +108,14 @@ async function transformer(page: Page, args: Record<string, unknown>): Promise<u
 
 // ---------------------------------------------------------------------------------------------
 describe.skipIf(!avecChrome)(`Spec #30 — AC4 : contrôles du Playground (preview et page Docs)${avecChrome ? '' : ` — ${RAISON_SANS_CHROME}`}`, () => {
-  it('AC4 — argTypes du Playground : exactement les 7 clés, types, options, défauts et category « » attendus', async () => {
+  it('AC4 — argTypes du Playground : exactement les 8 clés (spec #38 : color), types, options, défauts et category « » attendus', async () => {
     const { page } = await ouvrir(PLAYGROUND);
     const s = await storyDuStore(page, PLAYGROUND);
-    expect(Object.keys(s.argTypes).sort()).toEqual(['ariaLabel', 'checked', 'fullWidth', 'hideIcon', 'label', 'labelPosition', 'state']);
+    expect(Object.keys(s.argTypes).sort()).toEqual(['ariaLabel', 'checked', 'color', 'fullWidth', 'hideIcon', 'label', 'labelPosition', 'state']);
     const types = Object.fromEntries(Object.entries(s.argTypes).map(([k, v]) => [k, v.control?.type]));
     expect(types).toEqual({
       checked: 'boolean',
+      color: 'select',
       state: 'inline-radio',
       hideIcon: 'boolean',
       labelPosition: 'inline-radio',
@@ -124,8 +125,10 @@ describe.skipIf(!avecChrome)(`Spec #30 — AC4 : contrôles du Playground (previ
     });
     expect(s.argTypes['state'].options).toEqual(['enabled', 'disabled', 'disabled (focusable)']);
     expect(s.argTypes['labelPosition'].options).toEqual(['after', 'before']);
+    expect(s.argTypes['color'].options).toEqual(['primary', 'secondary', 'tertiary', 'error', 'success', 'info', 'warning']);
     expect(s.initialArgs).toEqual({
       checked: false,
+      color: 'primary',
       state: 'enabled',
       hideIcon: false,
       labelPosition: 'after',
@@ -133,13 +136,13 @@ describe.skipIf(!avecChrome)(`Spec #30 — AC4 : contrôles du Playground (previ
       label: 'Libellé',
       ariaLabel: 'Mode avion',
     });
-    for (const k of ['checked', 'hideIcon', 'labelPosition', 'fullWidth', 'ariaLabel']) {
+    for (const k of ['checked', 'color', 'hideIcon', 'labelPosition', 'fullWidth', 'ariaLabel']) {
       expect(s.argTypes[k].table?.category, `${k} : table.category`).toBe('');
     }
     expect(s.argTypes['label'].description ?? '', 'description de label').toMatch(/visible/i);
   });
 
-  it('AC4 — le tableau de contrôles de la page Docs n’affiche que les 7 contrôles', async () => {
+  it('AC4 — le tableau de contrôles de la page Docs n’affiche que les 8 contrôles (spec #38 : color)', async () => {
     exigerDansIndex('formulaires-interrupteur--docs');
     if (!navigateur || !serveur) throw new Error('navigateur non démarré');
     const page = await navigateur.newPage();
@@ -152,7 +155,7 @@ describe.skipIf(!avecChrome)(`Spec #30 — AC4 : contrôles du Playground (previ
         return cellules.length > 1 ? (cellules[0].textContent ?? '').replace(/\*$/, '').trim() : `(en-tête) ${(tr.textContent ?? '').trim()}`;
       }),
     );
-    expect([...lignes].sort()).toEqual(['ariaLabel', 'checked', 'fullWidth', 'hideIcon', 'label', 'labelPosition', 'state']);
+    expect([...lignes].sort()).toEqual(['ariaLabel', 'checked', 'color', 'fullWidth', 'hideIcon', 'label', 'labelPosition', 'state']);
   });
 });
 
@@ -214,7 +217,9 @@ async function codesDeLaPageDocs(): Promise<Record<string, string>> {
   const codes: Record<string, string> = {};
   for (const id of Object.values(STORIES)) {
     const bouton = await page.waitForSelector(`#anchor--${id} ::-p-text(Show code)`, { timeout: 30_000 });
-    await bouton?.click();
+    // Clic programmatique : la page Docs (7 stories) se met en page de façon asynchrone, un clic de souris sur un nœud
+    // pas encore placé échoue (« Node is either not clickable »).
+    await bouton?.evaluate((el) => (el as HTMLElement).click());
     await page.waitForSelector(`#anchor--${id} pre`, { timeout: 10_000 });
     codes[id] = await page.$eval(`#anchor--${id}`, (a) => [...a.querySelectorAll('pre')].map((p) => p.textContent ?? '').join('\n').trim());
   }

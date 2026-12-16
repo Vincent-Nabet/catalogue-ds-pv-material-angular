@@ -115,12 +115,13 @@ async function storyDuStore(page: Page, nom: NomStory): Promise<StoryDuStore> {
 
 // ---------------------------------------------------------------------------------------------
 describe.skipIf(!avecChrome)(titre('AC4 : contrôles du Playground (preview et page Docs)'), () => {
-  it('AC4 — argTypes et args du Playground : 7 clés, types, options, défauts et category « » attendus', async () => {
+  it('AC4 — argTypes et args du Playground : 8 clés (spec #38 : color), types, options, défauts et category « » attendus', async () => {
     const { page } = await ouvrir('Playground');
     const s = await storyDuStore(page, 'Playground');
     expect(Object.fromEntries(Object.entries(s.argTypes).map(([k, v]) => [k, v.control?.type]))).toEqual({
       checked: 'boolean',
       indeterminate: 'boolean',
+      color: 'select',
       state: 'inline-radio',
       labelPosition: 'inline-radio',
       required: 'boolean',
@@ -129,13 +130,14 @@ describe.skipIf(!avecChrome)(titre('AC4 : contrôles du Playground (preview et p
     });
     expect(s.argTypes['state'].options).toEqual(['enabled', 'disabled', 'disabled (focusable)']);
     expect(s.argTypes['labelPosition'].options).toEqual(['after', 'before']);
-    expect(s.initialArgs).toEqual(DEFAUTS);
-    for (const k of ['checked', 'indeterminate', 'labelPosition', 'required', 'ariaLabel']) {
+    expect(s.argTypes['color'].options).toEqual(['primary', 'secondary', 'tertiary', 'error', 'success', 'info', 'warning']);
+    expect(s.initialArgs).toEqual({ ...DEFAUTS, color: 'primary' });
+    for (const k of ['checked', 'indeterminate', 'color', 'labelPosition', 'required', 'ariaLabel']) {
       expect(s.argTypes[k].table?.category, `${k} : table.category`).toBe('');
     }
   });
 
-  it('AC4 — le tableau de contrôles de la page Docs affiche exactement les 7 lignes, sans section ni propriété interne', async () => {
+  it('AC4 — le tableau de contrôles de la page Docs affiche exactement les 8 lignes (spec #38 : color), sans section ni propriété interne', async () => {
     const page = await ouvrirDocs();
     await page.waitForSelector('.docblock-argstable tbody tr', { timeout: 30_000 });
     const lignes = await page.$$eval('.docblock-argstable', (tables) =>
@@ -210,7 +212,9 @@ async function codeDeLaPageDocs(nom: NomStory): Promise<string> {
   const page = await ouvrirDocs();
   const ancre = `[id="anchor--${STORIES[nom]}"]`;
   const bouton = await page.waitForSelector(`${ancre} ::-p-text(Show code)`, { timeout: 30_000 });
-  await bouton?.click();
+  // Clic programmatique : la page Docs (7 stories) se met en page de façon asynchrone, un clic de souris sur un nœud
+    // pas encore placé échoue (« Node is either not clickable »).
+    await bouton?.evaluate((el) => (el as HTMLElement).click());
   await page.waitForSelector(`${ancre} pre`, { timeout: 10_000 });
   return page.$eval(ancre, (a) => [...a.querySelectorAll('pre')].map((p) => p.textContent ?? '').join('\n').trim());
 }
