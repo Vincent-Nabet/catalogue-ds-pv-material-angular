@@ -62,7 +62,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
       { label: 'Champ de saisie', icon: 'input', api: 'matInput · mat-form-field' },
       { label: 'Autocomplétion', icon: 'manage_search', api: 'mat-autocomplete' },
       { label: 'Liste déroulante', icon: 'arrow_drop_down_circle', api: 'mat-select' },
-      { label: 'Case à cocher', icon: 'check_box', api: 'mat-checkbox' },
+      { label: 'Case à cocher', icon: 'check_box', api: 'mat-checkbox', story: 'formulaires-case-à-cocher--playground' },
       { label: 'Bouton radio', icon: 'radio_button_checked', api: 'mat-radio-group' },
       { label: 'Interrupteur', icon: 'toggle_off', api: 'mat-slide-toggle', story: 'formulaires-interrupteur--playground' },
       { label: 'Curseur', icon: 'tune', api: 'mat-slider' },
