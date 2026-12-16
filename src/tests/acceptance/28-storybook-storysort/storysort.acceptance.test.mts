@@ -42,7 +42,8 @@ const TITRES_INDEX_ATTENDUS = [
   'Boutons et indicateurs/Boutons/Bouton',
   'Boutons et indicateurs/Boutons/Bouton icône',
   'Boutons et indicateurs/Boutons/FAB',
-  // Ajouté par la spec #30 (stories de l'interrupteur) : liste de son critère 3.
+  // Ajoutés par les specs #34 (case à cocher) et #30 (interrupteur) : liste de leur critère 3.
+  'Formulaires/Case à cocher',
   'Formulaires/Interrupteur',
 ];
 
@@ -158,7 +159,7 @@ describe('Spec #28 — AC5 : chaque title existant est cité dans la liste', () 
 });
 
 describe('Spec #28 — AC6 : ordre effectif de l’index de Storybook', () => {
-  it('AC6 — buildIndex donne Introduction, Fondations (Couleurs, Typographie, Formes et espacements) puis Boutons (Bouton, Bouton icône, FAB), puis Formulaires/Interrupteur (spec #30)', async () => {
+  it('AC6 — buildIndex donne Introduction, Fondations (Couleurs, Typographie, Formes et espacements) puis Boutons (Bouton, Bouton icône, FAB), puis Formulaires/Case à cocher (spec #34) et Formulaires/Interrupteur (spec #30)', async () => {
     const { buildIndex } = await import('storybook/internal/core-server');
     const index = await buildIndex({ configDir: resolve(RACINE, '.storybook'), packageJson: {} } as Parameters<typeof buildIndex>[0]);
     const titres: string[] = [];

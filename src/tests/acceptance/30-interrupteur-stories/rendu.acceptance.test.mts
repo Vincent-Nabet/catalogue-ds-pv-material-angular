@@ -541,7 +541,7 @@ describe.skipIf(!avecChrome)(`Spec #30 — AC15 : axe sans violation, Design sys
 
 // ---------------------------------------------------------------------------------------------
 describe.skipIf(!avecChrome)(`Spec #30 — AC16 : carte « Interrupteur » de l’Introduction${avecChrome ? '' : ` — ${RAISON_SANS_CHROME}`}`, () => {
-  it('AC16 — la carte est un lien vers ?path=/docs/formulaires-interrupteur--docs, badge « Stories », « Formulaires » : 1 / 10 avec stories', async () => {
+  it('AC16 — la carte est un lien vers ?path=/docs/formulaires-interrupteur--docs, badge « Stories », « Formulaires » : 2 / 10 avec stories', async () => {
     if (!navigateur || !serveur) throw new Error('navigateur non démarré');
     const page = await navigateur.newPage();
     pages.push(page);
@@ -560,7 +560,7 @@ describe.skipIf(!avecChrome)(`Spec #30 — AC16 : carte « Interrupteur » de l�
     expect(r.balise).toBe('a');
     expect(r.href ?? '').toMatch(/\?path=\/docs\/formulaires-interrupteur--docs$/);
     expect(r.badge).toBe('Stories');
-    expect(r.compteur).toBe('1 / 10 avec stories');
+    expect(r.compteur).toBe('2 / 10 avec stories');
   });
 });
 
