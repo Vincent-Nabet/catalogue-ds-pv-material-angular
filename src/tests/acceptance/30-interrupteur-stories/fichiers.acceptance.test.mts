@@ -112,7 +112,7 @@ describe('Spec #30 — AC2 : stories, dans cet ordre (sept depuis la spec #38)',
 });
 
 describe('Spec #30 — AC3 : rang dans le menu', () => {
-  it('AC3 — buildIndex : titres distincts = Introduction, 3 Fondations, 3 Boutons, Formulaires/Case à cocher (spec #34), Formulaires/Interrupteur', async () => {
+  it('AC3 — buildIndex : titres distincts = Introduction, 3 Fondations, 3 Boutons, Boutons et indicateurs/Badge (spec #40), Formulaires/Case à cocher (spec #34), Formulaires/Interrupteur', async () => {
     const { buildIndex } = await import('storybook/internal/core-server');
     const index = await buildIndex({ configDir: resolve(RACINE, '.storybook'), packageJson: {} } as Parameters<typeof buildIndex>[0]);
     const titres: string[] = [];
@@ -127,6 +127,7 @@ describe('Spec #30 — AC3 : rang dans le menu', () => {
       'Boutons et indicateurs/Boutons/Bouton',
       'Boutons et indicateurs/Boutons/Bouton icône',
       'Boutons et indicateurs/Boutons/FAB',
+      'Boutons et indicateurs/Badge',
       'Formulaires/Case à cocher',
       'Formulaires/Interrupteur',
     ]);
@@ -262,11 +263,11 @@ describe('Spec #30 — AC16 : inventaire, carte « Interrupteur » passée en «
     expect(indexStatique().some((e) => e.id === 'formulaires-interrupteur--playground')).toBe(true);
   });
 
-  it('AC16 — 37 cartes, dont 5 avec story (32 « À venir »), depuis la spec #34', async () => {
+  it('AC16 — 37 cartes, dont 6 avec story (31 « À venir »), depuis la spec #40', async () => {
     const cartes = (await inventaire()).flatMap((c) => c.familles.flatMap((f) => f.composants));
     expect(cartes).toHaveLength(37);
-    expect(cartes.filter((c) => c.story).length).toBe(5);
-    expect(cartes.filter((c) => !c.story).length).toBe(32);
+    expect(cartes.filter((c) => c.story).length).toBe(6);
+    expect(cartes.filter((c) => !c.story).length).toBe(31);
   });
 
   it('AC16 — git diff origin/main...HEAD -- .storybook/inventaire.ts : une ligne retirée, une ligne ajoutée', () => {
