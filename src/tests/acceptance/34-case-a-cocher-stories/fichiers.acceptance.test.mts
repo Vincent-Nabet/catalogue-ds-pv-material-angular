@@ -1,4 +1,5 @@
-// Spec #34 : stories de la case à cocher (Formulaires/Case à cocher). Critères lus dans les
+// Spec #34 : stories de la case à cocher (Formulaires/Case à cocher), mises à jour par la spec #38 (contrôle `color`,
+// story `Colors`, feuille `checkbox.scss`). Critères lus dans les
 // fichiers, l'index de Storybook et git (sans navigateur) : 1, 2, 3, 4 (déclaration), 5 (même
 // fonction), 8 (littéraux), 10 et 12 (texte), 13, 15 (données), 16. Le critère 18 est manuel.
 //   npx vitest run --config src/tests/vitest.acceptance.config.mts src/tests/acceptance/34-case-a-cocher-stories
@@ -11,6 +12,7 @@ import {
   FICHIER_STORIES,
   INVENTAIRE_TS,
   MAIN_TS,
+  PREFIXE,
   RACINE,
   STORIES,
   TITRE,
@@ -25,6 +27,9 @@ import {
   plageMain,
   sourceStories,
 } from './outils.mts';
+
+// Spec #38, critère 12 : `Colors` en 2ᵉ position (7 stories).
+const IDS = [STORIES.Playground, `${PREFIXE}--colors`, ...Object.values(STORIES).slice(1)];
 
 /** Texte entre les parenthèses de `preview.meta(…)`. */
 function texteMeta(source: string): string {
@@ -74,7 +79,7 @@ describe('Spec #34 — AC1 : fichier, titre et méta', () => {
     expect(entreDelimiteurs(meta, i, '[')).toMatch(/moduleMetadata\(\s*\{\s*imports:\s*\[[^\]]*\bMatCheckbox\b[^\]]*\]/);
   });
 
-  it('AC1 — parameters.controls.include de la méta vaut exactement les 7 contrôles, dans l’ordre', () => {
+  it('AC1 — parameters.controls.include de la méta vaut exactement les 8 contrôles (spec #38), dans l’ordre', () => {
     const meta = texteMeta(sourceStories());
     const i = meta.search(/\bcontrols:\s*\{/);
     expect(i, 'controls absent de la méta').toBeGreaterThanOrEqual(0);
@@ -89,11 +94,11 @@ describe('Spec #34 — AC1 : fichier, titre et méta', () => {
   });
 });
 
-describe('Spec #34 — AC2 : six stories, dans cet ordre', () => {
-  it('AC2 — index.json : stories de « Formulaires/Case à cocher » = Playground, States, Disabled, Variants, Options, Nested, ids avec « à »', () => {
+describe('Spec #34 — AC2 : stories, dans cet ordre (sept depuis la spec #38)', () => {
+  it('AC2 — index.json : stories de « Formulaires/Case à cocher » = Playground, Colors, States, Disabled, Variants, Options, Nested, ids avec « à »', () => {
     const stories = indexStatique().filter((e) => e.type === 'story' && e.title === TITRE);
-    expect(stories.map((e) => e.name)).toEqual(['Playground', 'States', 'Disabled', 'Variants', 'Options', 'Nested']);
-    expect(stories.map((e) => e.id)).toEqual(Object.values(STORIES));
+    expect(stories.map((e) => e.name)).toEqual(['Playground', 'Colors', 'States', 'Disabled', 'Variants', 'Options', 'Nested']);
+    expect(stories.map((e) => e.id)).toEqual(IDS);
   });
 
   it('AC2 — index.json : l’entrée docs formulaires-case-à-cocher--docs existe', () => {
@@ -125,7 +130,7 @@ describe('Spec #34 — AC3 : rang dans le menu', () => {
 });
 
 describe('Spec #34 — AC4 : contrôles du Playground (déclaration)', () => {
-  it('AC4 — les argTypes déclarés du Playground ont exactement les 7 clés du critère 1', () => {
+  it('AC4 — les argTypes déclarés du Playground ont exactement les 8 clés du critère 1 (spec #38)', () => {
     const bloc = story('Playground');
     const i = bloc.search(/\bargTypes:\s*\{/);
     expect(i, 'argTypes absent du Playground').toBeGreaterThanOrEqual(0);
@@ -177,25 +182,39 @@ describe('Spec #34 — AC12 : seules States, Disabled et Options ont un play (te
   });
 });
 
-// Garde-fous : verts avant l'implémentation, ils doivent le rester.
-describe('Spec #34 — AC13 : aucune surcharge de styles', () => {
-  it('AC13 — aucune ligne ajoutée (hors specs et src/tests) avec checkbox-overrides, --mat-checkbox-, .mat-mdc-, .mdc- ni ::ng-deep', () => {
-    const r = git(['diff', plageMain(), '--', '.', ':(exclude)specs', ':(exclude)src/tests']);
+// Remplace les trois tests de la spec #34 qui interdisaient toute surcharge de styles : la spec #38 livre
+// `checkbox.scss` (critère 2). Restent interdits : les sélecteurs internes de Material et `::ng-deep` (critère 1 de la
+// spec #38) ; les fichiers existants du design system restent inchangés.
+describe('Spec #34 — AC13 (mis à jour par la spec #38) : feuille de la case à cocher, sans sélecteur interne', () => {
+  it('AC13 — aucune ligne ajoutée (hors specs, src/tests, docs/, CLAUDE.md) avec .mat-mdc-, .mdc- ni ::ng-deep', () => {
+    const r = git(['diff', plageMain(), '--', '.', ':(exclude)specs', ':(exclude)src/tests', ':(exclude)docs', ':(exclude)CLAUDE.md']);
     expect(r.code, r.sortie).toBe(0);
     const interdites = r.sortie
       .split('\n')
       .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
-      .filter((l) => /checkbox-overrides|--mat-checkbox-|\.mat-mdc-|\.mdc-|::ng-deep/.test(l));
+      .filter((l) => /\.mat-mdc-|\.mdc-|::ng-deep/.test(l));
     expect(interdites).toEqual([]);
   });
 
-  it('AC13 — src/styles.scss, src/styles/, preview.ts et preview-head.html inchangés (git diff --quiet)', () => {
-    const r = git(['diff', '--quiet', plageMain(), '--', 'src/styles.scss', 'src/styles/', '.storybook/preview.ts', '.storybook/preview-head.html']);
+  it('AC13 — _roles.scss, button.scss, fab.scss, icon-button.scss, themes-app/, preview.ts et preview-head.html inchangés (git diff --quiet)', () => {
+    const r = git([
+      'diff',
+      '--quiet',
+      plageMain(),
+      '--',
+      'src/styles/_roles.scss',
+      'src/styles/material-angular/button.scss',
+      'src/styles/material-angular/fab.scss',
+      'src/styles/material-angular/icon-button.scss',
+      'src/styles/themes-app/',
+      '.storybook/preview.ts',
+      '.storybook/preview-head.html',
+    ]);
     expect(r.code, r.sortie).toBe(0);
   });
 
-  it('AC13 — src/styles/material-angular/checkbox.scss n’existe pas', () => {
-    expect(existe('src/styles/material-angular/checkbox.scss')).toBe(false);
+  it('AC13 — src/styles/material-angular/checkbox.scss existe (spec #38, critère 2)', () => {
+    expect(existe('src/styles/material-angular/checkbox.scss')).toBe(true);
   });
 });
 

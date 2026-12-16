@@ -1,4 +1,5 @@
-// Spec #30 : stories de l'interrupteur (Formulaires/Interrupteur). Critères lus dans les fichiers,
+// Spec #30 : stories de l'interrupteur (Formulaires/Interrupteur), mises à jour par la spec #38 (contrôle `color`,
+// story `Colors`, feuille `slide-toggle.scss`). Critères lus dans les fichiers,
 // l'index de Storybook et git (sans navigateur) : 1, 2, 3, 4 (texte), 5 (même fonction), 12 (texte),
 // 13 (sélecteurs), 14, 16 (données), 17. Le critère 19 est manuel.
 //   npx vitest run --config src/tests/vitest.acceptance.config.mts src/tests/acceptance/30-interrupteur-stories
@@ -9,6 +10,7 @@ import {
   FICHIER_STORIES,
   INVENTAIRE_TS,
   MAIN_TS,
+  PREFIXE,
   RACINE,
   STORIES,
   TITRE,
@@ -23,7 +25,11 @@ import {
   sourceStories,
 } from './outils.mts';
 
-const CONTROLES = ['checked', 'state', 'hideIcon', 'labelPosition', 'fullWidth', 'label', 'ariaLabel'];
+// Spec #38, critère 8 : `color` en 2ᵉ position (8 contrôles).
+const CONTROLES = ['checked', 'color', 'state', 'hideIcon', 'labelPosition', 'fullWidth', 'label', 'ariaLabel'];
+
+// Spec #38, critère 12 : `Colors` en 2ᵉ position (7 stories).
+const IDS = [STORIES.Playground, `${PREFIXE}--colors`, ...Object.values(STORIES).slice(1)];
 
 /** Texte entre les parenthèses de `preview.meta(…)`. */
 function texteMeta(source: string): string {
@@ -72,7 +78,7 @@ describe('Spec #30 — AC1 : fichier, titre et méta', () => {
     expect(decorators).toMatch(/moduleMetadata\(\s*\{\s*imports:\s*\[[^\]]*\bMatSlideToggle\b[^\]]*\]/);
   });
 
-  it('AC1 — parameters.controls.include de la méta vaut exactement les 7 contrôles, dans l’ordre', () => {
+  it('AC1 — parameters.controls.include de la méta vaut exactement les 8 contrôles (spec #38), dans l’ordre', () => {
     const meta = texteMeta(sourceStories());
     const i = meta.search(/\bcontrols:\s*\{/);
     expect(i, 'controls absent de la méta').toBeGreaterThanOrEqual(0);
@@ -91,11 +97,11 @@ describe('Spec #30 — AC1 : fichier, titre et méta', () => {
   });
 });
 
-describe('Spec #30 — AC2 : six stories, dans cet ordre', () => {
-  it('AC2 — index.json : stories de « Formulaires/Interrupteur » = Playground, States, Variants, Disabled, Options, Square Shape (ids attendus)', () => {
+describe('Spec #30 — AC2 : stories, dans cet ordre (sept depuis la spec #38)', () => {
+  it('AC2 — index.json : stories de « Formulaires/Interrupteur » = Playground, Colors, States, Variants, Disabled, Options, Square Shape (ids attendus)', () => {
     const stories = indexStatique().filter((e) => e.type === 'story' && e.title === TITRE);
-    expect(stories.map((e) => e.name)).toEqual(['Playground', 'States', 'Variants', 'Disabled', 'Options', 'Square Shape']);
-    expect(stories.map((e) => e.id)).toEqual(Object.values(STORIES));
+    expect(stories.map((e) => e.name)).toEqual(['Playground', 'Colors', 'States', 'Variants', 'Disabled', 'Options', 'Square Shape']);
+    expect(stories.map((e) => e.id)).toEqual(IDS);
   });
 
   it('AC2 — index.json : l’entrée docs formulaires-interrupteur--docs existe', () => {
@@ -133,7 +139,7 @@ describe('Spec #30 — AC3 : rang dans le menu', () => {
 });
 
 describe('Spec #30 — AC4 : contrôles du Playground (texte source)', () => {
-  it('AC4 — les argTypes déclarés du Playground ont exactement les 7 clés de controls.include', () => {
+  it('AC4 — les argTypes déclarés du Playground ont exactement les 8 clés de controls.include (spec #38)', () => {
     const bloc = blocExport(sourceStories(), 'Playground');
     expect(bloc, 'export Playground absent').not.toBe('');
     const i = bloc.search(/\bargTypes:\s*\{/);
@@ -196,41 +202,38 @@ describe('Spec #30 — AC13 : forme carrée par mat.slide-toggle-overrides, sans
   });
 });
 
-describe('Spec #30 — AC14 : aucune fuite de styles hors de la story', () => {
-  it('AC14 — lignes ajoutées du diff (hors stories, specs, src/tests) sans slide-toggle-overrides, --mat-slide-toggle- ni track-shape', () => {
-    const r = git([
-      'diff',
-      plageMain(),
-      '--',
-      '.',
-      ':(exclude).storybook/stories/interrupteur.stories.ts',
-      ':(exclude)specs',
-      ':(exclude)src/tests',
-    ]);
+// Remplace les trois tests de la spec #30 qui interdisaient toute surcharge globale : la spec #38 livre
+// `slide-toggle.scss` (critère 2). Restent interdits : les sélecteurs internes de Material, `::ng-deep` et les
+// jetons de forme (critère 7 de la spec #38) ; les fichiers existants du design system restent inchangés.
+describe('Spec #30 — AC14 (mis à jour par la spec #38) : feuille de l’interrupteur, sans fuite de forme ni de sélecteur interne', () => {
+  it('AC14 — lignes ajoutées du diff (hors specs, src/tests, docs/, CLAUDE.md) sans track-shape, handle-shape, .mat-mdc-, .mdc- ni ::ng-deep', () => {
+    const r = git(['diff', plageMain(), '--', '.', ':(exclude)specs', ':(exclude)src/tests', ':(exclude)docs', ':(exclude)CLAUDE.md']);
     expect(r.code, r.sortie).toBe(0);
     const ajoutees = r.sortie
       .split('\n')
       .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
-      .filter((l) => /slide-toggle-overrides|--mat-slide-toggle-|track-shape/.test(l));
+      .filter((l) => /track-shape|handle-shape|\.mat-mdc-|\.mdc-|::ng-deep/.test(l));
     expect(ajoutees).toEqual([]);
   });
 
-  it('AC14 — _roles.scss, material-angular/, preview.ts et preview-head.html inchangés (git diff --quiet)', () => {
+  it('AC14 — _roles.scss, button.scss, fab.scss, icon-button.scss, preview.ts et preview-head.html inchangés (git diff --quiet)', () => {
     const r = git([
       'diff',
       '--quiet',
       plageMain(),
       '--',
       'src/styles/_roles.scss',
-      'src/styles/material-angular/',
+      'src/styles/material-angular/button.scss',
+      'src/styles/material-angular/fab.scss',
+      'src/styles/material-angular/icon-button.scss',
       '.storybook/preview.ts',
       '.storybook/preview-head.html',
     ]);
     expect(r.code, r.sortie).toBe(0);
   });
 
-  it('AC14 — src/styles/material-angular/slide-toggle.scss n’existe pas', () => {
-    expect(existe('src/styles/material-angular/slide-toggle.scss')).toBe(false);
+  it('AC14 — src/styles/material-angular/slide-toggle.scss existe (spec #38, critère 2)', () => {
+    expect(existe('src/styles/material-angular/slide-toggle.scss')).toBe(true);
   });
 });
 

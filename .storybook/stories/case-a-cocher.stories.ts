@@ -4,8 +4,9 @@ import { expect, waitFor } from 'storybook/test';
 import preview from '../preview';
 
 /**
- * Case à cocher (`mat-checkbox`) : mêmes exemples que la page `/composants/case-a-cocher` du catalogue, sans les couleurs.
- * Aucune surcharge de styles : l'apparence vient du thème.
+ * Case à cocher (`mat-checkbox`) : mêmes exemples que la page `/composants/case-a-cocher` du catalogue.
+ * Couleur : classes globales `secondary`, `tertiary`, `error`, `success`, `info`, `warning` (thèmes du design system ;
+ * `primary` : aucune classe). Pour le reste, l'apparence vient du thème.
  */
 const meta = preview.meta({
   title: 'Formulaires/Case à cocher',
@@ -16,16 +17,18 @@ const meta = preview.meta({
   // Garder cette liste alignée sur les `argTypes` du Playground.
   parameters: {
     layout: 'centered',
-    controls: { include: ['checked', 'indeterminate', 'state', 'labelPosition', 'required', 'label', 'ariaLabel'] },
+    controls: { include: ['checked', 'indeterminate', 'color', 'state', 'labelPosition', 'required', 'label', 'ariaLabel'] },
   },
 });
 
+const COLORS = ['primary', 'secondary', 'tertiary', 'error', 'success', 'info', 'warning'] as const;
 const STATES = ['enabled', 'disabled', 'disabled (focusable)'] as const;
 const LABEL_POSITIONS = ['after', 'before'] as const;
 
 interface PlaygroundArgs {
   checked: boolean;
   indeterminate: boolean;
+  color: (typeof COLORS)[number];
   state: (typeof STATES)[number];
   labelPosition: (typeof LABEL_POSITIONS)[number];
   required: boolean;
@@ -61,13 +64,19 @@ function escapeTemplate(text: string): string {
   });
 }
 
+/** Classe de couleur : liste blanche (jamais une classe hors des 6) ; `primary`, absent ou inconnu : aucune classe. */
+function colorClass(color: string | undefined): string {
+  return COLORS.some((known) => known === color) && color !== 'primary' ? `class="${color}"` : '';
+}
+
 /**
  * HTML de la case, sur une ligne : sert au rendu et au code d'intégration de la page Docs.
  * `after` est la position par défaut (aucun attribut) ; sans libellé visible, la case est nommée par `aria-label`.
  */
-function playgroundHtml({ checked, indeterminate, state, labelPosition, required, label, ariaLabel }: PlaygroundArgs): string {
+function playgroundHtml({ checked, indeterminate, color, state, labelPosition, required, label, ariaLabel }: PlaygroundArgs): string {
   const text = label.trim();
   const attributes = [
+    colorClass(color),
     checked ? 'checked' : '',
     indeterminate ? '[indeterminate]="true"' : '',
     labelPosition === 'before' ? 'labelPosition="before"' : '',
@@ -89,6 +98,7 @@ export const Playground = meta.story({
   args: {
     checked: false,
     indeterminate: false,
+    color: 'primary',
     state: 'enabled',
     labelPosition: 'after',
     required: false,
@@ -98,6 +108,7 @@ export const Playground = meta.story({
   argTypes: {
     checked: { control: 'boolean', description: 'Cochée', table: { category: '' } },
     indeterminate: { control: 'boolean', description: 'Indéterminée : sélection partielle (prime sur checked à l’affichage)', table: { category: '' } },
+    color: { control: 'select', options: COLORS, description: 'Classe de couleur de l’état coché et indéterminé ; error colore aussi la case décochée et le libellé (primary : aucune)', table: { category: '' } },
     state: { control: 'inline-radio', options: STATES, description: 'disabled, ou disabled avec disabledInteractive' },
     labelPosition: { control: 'inline-radio', options: LABEL_POSITIONS, description: 'Position du libellé (after : aucun attribut)', table: { category: '' } },
     required: { control: 'boolean', description: 'Requise (sans changement visible)', table: { category: '' } },
@@ -112,6 +123,44 @@ export const Playground = meta.story({
     },
   },
   render: (args) => ({ template: playgroundHtml(args as unknown as PlaygroundArgs) }),
+});
+
+/** Les 7 couleurs, cochée puis indéterminée. La première ligne (primary) n'a aucune classe. */
+export const Colors = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        // Littéral (et non construit depuis COLORS) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur COLORS.
+        code: `<!-- Cochée, puis indéterminée. error colore aussi la case décochée et son libellé -->
+<mat-checkbox checked>primary</mat-checkbox>
+<mat-checkbox [indeterminate]="true">primary (indéterminée)</mat-checkbox>
+<mat-checkbox class="secondary" checked>secondary</mat-checkbox>
+<mat-checkbox class="secondary" [indeterminate]="true">secondary (indéterminée)</mat-checkbox>
+<mat-checkbox class="tertiary" checked>tertiary</mat-checkbox>
+<mat-checkbox class="tertiary" [indeterminate]="true">tertiary (indéterminée)</mat-checkbox>
+<mat-checkbox class="error" checked>error</mat-checkbox>
+<mat-checkbox class="error" [indeterminate]="true">error (indéterminée)</mat-checkbox>
+<mat-checkbox class="success" checked>success</mat-checkbox>
+<mat-checkbox class="success" [indeterminate]="true">success (indéterminée)</mat-checkbox>
+<mat-checkbox class="info" checked>info</mat-checkbox>
+<mat-checkbox class="info" [indeterminate]="true">info (indéterminée)</mat-checkbox>
+<mat-checkbox class="warning" checked>warning</mat-checkbox>
+<mat-checkbox class="warning" [indeterminate]="true">warning (indéterminée)</mat-checkbox>`,
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; grid-template-columns: auto auto; gap: 8px 24px">
+        ${COLORS.map(
+          (color) =>
+            `<mat-checkbox ${colorClass(color)} checked>${color}</mat-checkbox>` +
+            `<mat-checkbox ${colorClass(color)} [indeterminate]="true">${color} (indéterminée)</mat-checkbox>`,
+        ).join('')}
+      </div>
+    `,
+  }),
 });
 
 /** Décochée, cochée et indéterminée : clic et Espace basculent la case, Entrée ne fait rien. */

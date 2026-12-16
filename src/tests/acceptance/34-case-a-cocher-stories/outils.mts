@@ -55,10 +55,10 @@ export const STORIES = {
 } as const;
 export type NomStory = keyof typeof STORIES;
 
-/** Les 7 contrôles du critère 1, dans l'ordre. */
-export const CONTROLES = ['checked', 'indeterminate', 'state', 'labelPosition', 'required', 'label', 'ariaLabel'];
+/** Les 8 contrôles du critère 1 (spec #38, critère 8 : `color` en 3ᵉ position), dans l'ordre. */
+export const CONTROLES = ['checked', 'indeterminate', 'color', 'state', 'labelPosition', 'required', 'label', 'ariaLabel'];
 
-/** Défauts du Playground (critère 4). */
+/** Défauts du Playground (critère 4), sans `color` (spec #38 : `color` vaut `primary` par défaut, absent = primary). */
 export const DEFAUTS = {
   checked: false,
   indeterminate: false,
