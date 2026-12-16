@@ -1,0 +1,52 @@
+// Couleurs du badge Angular Material pour le design system.
+// Source de vérité : la page /composants/badge du catalogue (couleurs) ; classes en anglais.
+// Uniquement des jetons (`mat.badge-overrides`, via le mixin `roles.badge()` de _roles.scss pour les deux jetons
+// actifs) posés par l'attribut public `matBadge` et une classe du projet : aucun sélecteur sur les classes internes
+// de Material (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="primary | secondary | tertiary | success | info | warning"` sur l'hôte du badge ;
+//             `error` est le défaut de Material (aucune classe).
+//   Taille, forme, décalage, typographie : aucune surcharge (`medium` et `large` sont identiques chez Material).
+//   Désactivé : fond = la couleur de la classe à 38 % d'opacité (règle de Material appliquée à la couleur de la
+//               classe, et non à celle de `error`), texte inchangé.
+//
+// Portée : thèmes du design system uniquement (styles.scss), comme button.scss. Limite : `[matBadge].<classe>` ne cible
+// que l'attribut écrit tel quel (`matBadge="4"`) ; `[matBadge]="n"` et `matBadge="{{n}}"` ne rendent pas l'attribut
+// et ne reçoivent pas la couleur (badge rouge). Contournement : une classe locale avec `mat.badge-overrides`.
+@use 'sass:list';
+@use '@angular/material' as mat;
+@use '../roles';
+
+// Rôles de couleur : fond, texte sur fond. Les trois premiers viennent du thème Material (--mat-sys-*), les trois
+// derniers des familles du design system (--app-color-*).
+$roles: (
+  primary: (var(--mat-sys-primary), var(--mat-sys-on-primary)),
+  secondary: (var(--mat-sys-secondary), var(--mat-sys-on-secondary)),
+  tertiary: (var(--mat-sys-tertiary), var(--mat-sys-on-tertiary)),
+  success: (var(--app-color-success), var(--app-color-on-success)),
+  info: (var(--app-color-info), var(--app-color-on-info)),
+  warning: (var(--app-color-warning), var(--app-color-on-warning)),
+);
+
+@mixin -colors($fill, $on-fill) {
+  @include roles.badge($fill, $on-fill);
+  @include mat.badge-overrides(
+    (
+      disabled-state-background-color: color-mix(in srgb, #{$fill} 38%, transparent),
+      disabled-state-text-color: $on-fill,
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les badges hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      [matBadge].#{$name} {
+        @include -colors(list.nth($colors, 1), list.nth($colors, 2));
+      }
+    }
+  }
+}

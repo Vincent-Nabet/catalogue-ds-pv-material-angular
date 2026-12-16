@@ -61,7 +61,7 @@ describe('Spec #38 — AC1 : feuilles de styles, source', () => {
     expect(rang('material-slide-toggle')).toBeGreaterThan(rang('material-icon-button'));
   });
 
-  it('AC1 — styles.scss inclut material-checkbox.theme() puis material-slide-toggle.theme() dans le bloc :is(#{$selecteurs-themes-app}) des trois autres', () => {
+  it('AC1 — styles.scss inclut material-checkbox.theme() puis material-slide-toggle.theme() dans le bloc :is(#{$selecteurs-themes-app}) des trois autres, puis material-badge.theme() en dernier (spec #40)', () => {
     const source = lire(STYLES_SCSS);
     const ouverture = ':is(#{$selecteurs-themes-app})';
     const debut = source.indexOf(ouverture);
@@ -69,7 +69,7 @@ describe('Spec #38 — AC1 : feuilles de styles, source', () => {
     // Le bloc commence à l'accolade qui suit la parenthèse fermante (et non à l'interpolation `#{`).
     const bloc = entreDelimiteurs(source, debut + ouverture.length, '{');
     const inclusions = [...bloc.matchAll(/@include\s+([\w-]+)\.theme\(\s*\)/g)].map((m) => m[1]);
-    expect(inclusions).toEqual(['material-button', 'material-fab', 'material-icon-button', 'material-checkbox', 'material-slide-toggle']);
+    expect(inclusions).toEqual(['material-button', 'material-fab', 'material-icon-button', 'material-checkbox', 'material-slide-toggle', 'material-badge']);
     // Et nulle part ailleurs dans le fichier.
     expect(source.match(/material-checkbox\.theme\(/g) ?? []).toHaveLength(1);
     expect(source.match(/material-slide-toggle\.theme\(/g) ?? []).toHaveLength(1);
@@ -249,7 +249,7 @@ describe('Spec #38 — AC2 : périmètre des fichiers', () => {
   });
 
   // Garde-fou : vert avant l'implémentation, il doit le rester.
-  it('AC2 — garde-fou : button.scss, fab.scss, icon-button.scss, _roles.scss, themes-app/, tokens/, TOKENS-*.md, preview, main.ts, inventaire.ts, src/app/, projects/, package*.json et angular.json inchangés', () => {
+  it('AC2 — garde-fou : button.scss, fab.scss, icon-button.scss, _roles.scss, themes-app/, tokens/, TOKENS-*.md, preview, main.ts, src/app/ (inventaire.ts retiré depuis la spec #40), projects/, package*.json et angular.json inchangés', () => {
     const r = git([
       'diff',
       '--quiet',
@@ -265,7 +265,6 @@ describe('Spec #38 — AC2 : périmètre des fichiers', () => {
       '.storybook/preview.ts',
       '.storybook/preview-head.html',
       '.storybook/main.ts',
-      '.storybook/inventaire.ts',
       'src/app/',
       'projects/',
       'package.json',
@@ -395,7 +394,7 @@ describe('Spec #38 — AC12 : index.json et stories existantes', () => {
     expect(indexStatique().find((e) => e.id === c.docs)?.type, `${c.docs} absente`).toBe('docs');
   });
 
-  it('AC12 — les 9 titres distincts de la spec #34 (critère 3) sont inchangés, dans l’ordre', () => {
+  it('AC12 — les 10 titres distincts du critère 3 de la spec #40 (les 9 de la spec #34 plus « Boutons et indicateurs/Badge ») sont inchangés, dans l’ordre', () => {
     expect([...new Set(indexStatique().map((e) => e.title))]).toEqual([
       'Introduction',
       'Fondations/Couleurs',
@@ -404,6 +403,7 @@ describe('Spec #38 — AC12 : index.json et stories existantes', () => {
       'Boutons et indicateurs/Boutons/Bouton',
       'Boutons et indicateurs/Boutons/Bouton icône',
       'Boutons et indicateurs/Boutons/FAB',
+      'Boutons et indicateurs/Badge',
       'Formulaires/Case à cocher',
       'Formulaires/Interrupteur',
     ]);
