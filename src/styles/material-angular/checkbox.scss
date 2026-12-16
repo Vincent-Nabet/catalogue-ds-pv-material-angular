@@ -1,0 +1,66 @@
+// Couleurs de la case à cocher Angular Material pour le design system.
+// Uniquement des jetons (`mat.checkbox-overrides`) posés par l'élément public `mat-checkbox` et une classe du projet :
+// aucun sélecteur sur les classes internes de Material.
+//
+//   Couleur : `class="secondary | tertiary | error | success | info | warning"` (primary = défaut du thème,
+//             aucune classe). La couleur touche la case cochée et indéterminée ; `error` colore aussi la case
+//             décochée et le libellé. Les cases désactivées gardent le rendu du thème.
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôles de couleur : fond, texte sur fond. Les trois premiers viennent du thème Material (--mat-sys-*),
+// les trois derniers des familles du design system (--app-color-*).
+$roles: (
+  secondary: (var(--mat-sys-secondary), var(--mat-sys-on-secondary)),
+  tertiary: (var(--mat-sys-tertiary), var(--mat-sys-on-tertiary)),
+  error: (var(--mat-sys-error), var(--mat-sys-on-error)),
+  success: (var(--app-color-success), var(--app-color-on-success)),
+  info: (var(--app-color-info), var(--app-color-on-info)),
+  warning: (var(--app-color-warning), var(--app-color-on-warning)),
+);
+
+// État sélectionné (cochée et indéterminée : Material applique les mêmes jetons aux deux).
+@mixin -selected($fill, $on-fill) {
+  @include mat.checkbox-overrides(
+    (
+      selected-icon-color: $fill,
+      selected-hover-icon-color: $fill,
+      selected-focus-icon-color: $fill,
+      selected-checkmark-color: $on-fill,
+      selected-hover-state-layer-color: $fill,
+      selected-focus-state-layer-color: $fill,
+      selected-pressed-state-layer-color: $fill,
+    )
+  );
+}
+
+// État décoché et libellé : seulement pour `error`.
+@mixin -unselected($fill) {
+  @include mat.checkbox-overrides(
+    (
+      unselected-icon-color: $fill,
+      unselected-hover-icon-color: $fill,
+      unselected-focus-icon-color: $fill,
+      unselected-hover-state-layer-color: $fill,
+      unselected-focus-state-layer-color: $fill,
+      unselected-pressed-state-layer-color: $fill,
+      label-text-color: $fill,
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les cases hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      mat-checkbox.#{$name} {
+        @include -selected(list.nth($colors, 1), list.nth($colors, 2));
+        @if $name == error {
+          @include -unselected(list.nth($colors, 1));
+        }
+      }
+    }
+  }
+}

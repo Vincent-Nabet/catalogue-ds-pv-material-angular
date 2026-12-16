@@ -6,7 +6,8 @@ import preview from '../preview';
 
 /**
  * Interrupteur (`mat-slide-toggle`) : mêmes exemples que la page `/composants/interrupteur` du catalogue.
- * Aucune surcharge globale : seule la story `SquareShape` change la forme, par des jetons posés sur son composant.
+ * Couleur : classes globales `secondary`, `tertiary`, `error`, `success`, `info`, `warning` (thèmes du design system, état allumé ;
+ * `primary` : aucune classe). Seule la story `SquareShape` change la forme, par des jetons posés sur son composant.
  */
 const meta = preview.meta({
   title: 'Formulaires/Interrupteur',
@@ -17,7 +18,7 @@ const meta = preview.meta({
   // Garder cette liste alignée sur les `argTypes` du Playground.
   parameters: {
     layout: 'centered',
-    controls: { include: ['checked', 'state', 'hideIcon', 'labelPosition', 'fullWidth', 'label', 'ariaLabel'] },
+    controls: { include: ['checked', 'color', 'state', 'hideIcon', 'labelPosition', 'fullWidth', 'label', 'ariaLabel'] },
   },
 });
 
@@ -46,11 +47,13 @@ const meta = preview.meta({
 })
 class InterrupteurCarre {}
 
+const COLORS = ['primary', 'secondary', 'tertiary', 'error', 'success', 'info', 'warning'] as const;
 const STATES = ['enabled', 'disabled', 'disabled (focusable)'] as const;
 const LABEL_POSITIONS = ['after', 'before'] as const;
 
 interface PlaygroundArgs {
   checked: boolean;
+  color: (typeof COLORS)[number];
   state: (typeof STATES)[number];
   hideIcon: boolean;
   labelPosition: (typeof LABEL_POSITIONS)[number];
@@ -71,13 +74,19 @@ function escapeTemplate(text: string): string {
     .replace(/@/g, '&#64;');
 }
 
+/** Classe de couleur : liste blanche (jamais une classe hors des 6) ; `primary`, absent ou inconnu : aucune classe. */
+function colorClass(color: string | undefined): string {
+  return COLORS.some((known) => known === color) && color !== 'primary' ? `class="${color}"` : '';
+}
+
 /**
  * HTML de l'interrupteur, sur une ligne : sert au rendu et au code d'intégration de la page Docs.
  * `after` est la position par défaut (aucun attribut) ; sans libellé visible, l'interrupteur est nommé par `aria-label`.
  */
-function playgroundHtml({ checked, state, hideIcon, labelPosition, fullWidth, label, ariaLabel }: PlaygroundArgs): string {
+function playgroundHtml({ checked, color, state, hideIcon, labelPosition, fullWidth, label, ariaLabel }: PlaygroundArgs): string {
   const text = label.trim();
   const attributes = [
+    colorClass(color),
     checked ? 'checked' : '',
     hideIcon ? 'hideIcon' : '',
     labelPosition === 'before' ? 'labelPosition="before"' : '',
@@ -98,6 +107,7 @@ function playgroundHtml({ checked, state, hideIcon, labelPosition, fullWidth, la
 export const Playground = meta.story({
   args: {
     checked: false,
+    color: 'primary',
     state: 'enabled',
     hideIcon: false,
     labelPosition: 'after',
@@ -107,6 +117,7 @@ export const Playground = meta.story({
   } as PlaygroundArgs,
   argTypes: {
     checked: { control: 'boolean', description: 'Allumé', table: { category: '' } },
+    color: { control: 'select', options: COLORS, description: 'Classe de couleur de l’état allumé (primary : aucune)', table: { category: '' } },
     state: { control: 'inline-radio', options: STATES, description: 'disabled, ou disabled avec disabledInteractive' },
     hideIcon: { control: 'boolean', description: "Masque l'icône de la poignée", table: { category: '' } },
     labelPosition: { control: 'inline-radio', options: LABEL_POSITIONS, description: 'Position du libellé (after : aucun attribut)', table: { category: '' } },
@@ -123,6 +134,33 @@ export const Playground = meta.story({
     },
   },
   render: (args) => ({ template: playgroundHtml(args as unknown as PlaygroundArgs) }),
+});
+
+/** Les 7 couleurs, interrupteurs allumés : seul l'état allumé est coloré. La première (primary) n'a aucune classe. */
+export const Colors = meta.story({
+  parameters: {
+    docs: {
+      source: {
+        // Littéral (et non construit depuis COLORS) : les outils d'IA (`storybook tools docs`) ne lisent que du code statique.
+        // Garder aligné sur COLORS.
+        code: `<!-- Seul l’état allumé est coloré ; éteint et désactivé gardent le rendu du thème -->
+<mat-slide-toggle checked>primary</mat-slide-toggle>
+<mat-slide-toggle class="secondary" checked>secondary</mat-slide-toggle>
+<mat-slide-toggle class="tertiary" checked>tertiary</mat-slide-toggle>
+<mat-slide-toggle class="error" checked>error</mat-slide-toggle>
+<mat-slide-toggle class="success" checked>success</mat-slide-toggle>
+<mat-slide-toggle class="info" checked>info</mat-slide-toggle>
+<mat-slide-toggle class="warning" checked>warning</mat-slide-toggle>`,
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 8px">
+        ${COLORS.map((color) => `<mat-slide-toggle ${colorClass(color)} checked>${color}</mat-slide-toggle>`).join('')}
+      </div>
+    `,
+  }),
 });
 
 /** Éteint et allumé : clic, Espace et Entrée basculent l'interrupteur. */
