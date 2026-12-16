@@ -84,7 +84,7 @@ describe.skipIf(!avecChrome)(titre('AC4 : argTypes du Playground et tableau de c
 // Critère 5 : forme exacte du code du Playground
 // ============================================================================================
 const ICONE = (attrs: string): string => `<mat-icon matBadge="4"${attrs} aria-hidden="false" aria-label="Messages">mail</mat-icon>`;
-const BOUTON = (attrs: string): string => `<button matButton="tonal" matBadge="4"${attrs} aria-label="Messages">Messages</button>`;
+const BOUTON = (attrs: string): string => `<button matButton="tonal" matBadge="4"${attrs}>Messages</button>`;
 const TOUT = { content: '99+', color: 'info', size: 'large', position: 'below before', overlap: false, state: 'disabled' };
 
 type Cas = [string, Record<string, unknown>, string, string[]?];
@@ -106,10 +106,10 @@ const CAS: Cas[] = [
   [
     "host: 'button', puis tous les autres réglages",
     { host: 'button', ...TOUT },
-    '<button matButton="tonal" matBadge="99+" class="info" matBadgeSize="large" matBadgePosition="below before" matBadgeOverlap="false" matBadgeDisabled aria-label="Messages">Messages</button>',
+    '<button matButton="tonal" matBadge="99+" class="info" matBadgeSize="large" matBadgePosition="below before" matBadgeOverlap="false" matBadgeDisabled>Messages</button>',
   ],
   ["host: 'button', state: 'hidden'", { host: 'button', state: 'hidden' }, BOUTON(' matBadgeHidden="true"')],
-  ["host: 'button', content: '{{1+1}}'", { host: 'button', content: '{{1+1}}' }, '<button matButton="tonal" matBadge="{ {1+1}}" aria-label="Messages">Messages</button>'],
+  ["host: 'button', content: '{{1+1}}'", { host: 'button', content: '{{1+1}}' }, '<button matButton="tonal" matBadge="{ {1+1}}">Messages</button>'],
   ["description: 'Dont 1 non lu'", { description: 'Dont 1 non lu' }, ICONE(' matBadgeDescription="Dont 1 non lu"')],
   ["host: 'button', description: 'Dont 1 non lu'", { host: 'button', description: 'Dont 1 non lu' }, BOUTON(' matBadgeDescription="Dont 1 non lu"')],
   [
@@ -173,11 +173,12 @@ describe.skipIf(!avecChrome)(titre('AC5 : transform du Playground, forme exacte'
     }
   }, T);
 
-  it('AC5 — host button : matButton="tonal" en premier attribut, aria-label="Messages" en dernier, jamais aria-hidden ; host icon : aria-hidden="false" puis aria-label', async () => {
+  it('AC5 — host button : matButton="tonal" en premier attribut, ni aria-label ni aria-hidden (le libellé visible est le nom) ; host icon : aria-hidden="false" puis aria-label', async () => {
     const { page } = await banc.ouvrir(PLAYGROUND);
     const bouton = (await transformer(page, { host: 'button', ...TOUT, description: 'Dont 1 non lu' })) as string;
     expect(bouton.startsWith('<button matButton="tonal" ')).toBe(true);
-    expect(bouton.endsWith(' aria-label="Messages">Messages</button>')).toBe(true);
+    expect(bouton.endsWith('>Messages</button>')).toBe(true);
+    expect(bouton).not.toContain('aria-label');
     expect(bouton).not.toContain('aria-hidden');
     const icone = (await transformer(page, { host: 'icon', ...TOUT, description: 'Dont 1 non lu' })) as string;
     expect(icone.startsWith('<mat-icon matBadge="99+"')).toBe(true);

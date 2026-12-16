@@ -188,10 +188,10 @@ export const LIGNES_CODE: Record<Exclude<NomStory, 'Playground' | 'Colors'>, str
     '<mat-icon matBadge="1" matBadgePosition="above before" aria-hidden="false" aria-label="Au-dessus, avant">mail</mat-icon>',
     '<mat-icon matBadge="1" matBadgePosition="below after" aria-hidden="false" aria-label="En dessous, après">mail</mat-icon>',
     '<mat-icon matBadge="1" matBadgePosition="below before" aria-hidden="false" aria-label="En dessous, avant">mail</mat-icon>',
-    '<button matButton="tonal" matBadge="8" matBadgePosition="above after" matBadgeOverlap="false" aria-label="Messages, au-dessus, après">Messages</button>',
-    '<button matButton="tonal" matBadge="8" matBadgePosition="above before" matBadgeOverlap="false" aria-label="Messages, au-dessus, avant">Messages</button>',
-    '<button matButton="tonal" matBadge="8" matBadgePosition="below after" matBadgeOverlap="false" aria-label="Messages, en dessous, après">Messages</button>',
-    '<button matButton="tonal" matBadge="8" matBadgePosition="below before" matBadgeOverlap="false" aria-label="Messages, en dessous, avant">Messages</button>',
+    '<button matButton="tonal" matBadge="8" matBadgePosition="above after" matBadgeOverlap="false">Messages, au-dessus, après</button>',
+    '<button matButton="tonal" matBadge="8" matBadgePosition="above before" matBadgeOverlap="false">Messages, au-dessus, avant</button>',
+    '<button matButton="tonal" matBadge="8" matBadgePosition="below after" matBadgeOverlap="false">Messages, en dessous, après</button>',
+    '<button matButton="tonal" matBadge="8" matBadgePosition="below before" matBadgeOverlap="false">Messages, en dessous, avant</button>',
   ],
   States: [
     '<mat-icon matBadge="3" aria-hidden="false" aria-label="3 messages, badge actif">mail</mat-icon>',
@@ -397,8 +397,22 @@ export interface MesureHote {
   iconesHorsBadge: number;
 }
 
+
 /**
- * Mesure l'hôte de nom accessible `nom` (élément `mat-icon` ou `button` dont `aria-label` vaut `nom`) et son
+ * Source (évaluée dans la page) du nom accessible d'un hôte de badge : `aria-label` s'il existe, sinon le libellé
+ * visible (texte hors enfants `aria-hidden`, espaces normalisés). Les boutons à libellé visible n'ont pas
+ * d'`aria-label` (spec #40, critères 5 et 7 : axe `label-content-name-mismatch`).
+ */
+const NOM_ACCESSIBLE_SRC = `(e) => {
+  const aria = e.getAttribute('aria-label');
+  if (aria !== null) return aria;
+  const copie = e.cloneNode(true);
+  copie.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+  return (copie.textContent || '').replace(/\\s+/g, ' ').trim();
+}`;
+
+/**
+ * Mesure l'hôte de nom accessible `nom` (élément `mat-icon` ou `button` dont le nom accessible vaut `nom` : `aria-label`, sinon libellé visible) et son
  * badge. Attend la fin de la transition d'apparition du badge (`transform: scale(0.6)` puis `none` en 200 ms)
  * avant de lire les rectangles (remarque de la revue de spec).
  */
@@ -406,8 +420,9 @@ export async function mesurerHote(page: Page, nom: string): Promise<MesureHote> 
   const limite = Date.now() + 8000;
   for (;;) {
     const m = await page.evaluate(
-      (nomHote, noms) => {
-        const candidats = [...document.querySelectorAll('#storybook-root mat-icon, #storybook-root button')].filter((e) => e.getAttribute('aria-label') === nomHote);
+      (nomHote, noms, src) => {
+        const nomDe = (0, eval)(src) as (e: Element) => string;
+        const candidats = [...document.querySelectorAll('#storybook-root mat-icon, #storybook-root button')].filter((e) => nomDe(e) === nomHote);
         if (candidats.length !== 1) return { erreur: `${candidats.length} hôte(s) nommé(s) « ${nomHote} » (attendu : 1)` };
         const hote = candidats[0];
         const rect = (e: Element): Rect => {
@@ -446,6 +461,7 @@ export async function mesurerHote(page: Page, nom: string): Promise<MesureHote> 
       },
       nom,
       [...JETONS_COULEUR],
+      NOM_ACCESSIBLE_SRC,
     );
     if ('erreur' in m) throw new Error(m.erreur);
     const enTransition = !!m.badge && m.badge.display !== 'none' && m.badge.transform !== 'none';
@@ -470,9 +486,18 @@ export async function couleursResolues(page: Page, c: Couleur): Promise<Variable
 }
 
 /** Tous les hôtes de badge de `#storybook-root` (éléments portant la classe d'hôte de Material), dans l'ordre du document. */
-export async function hotesDeBadge(page: Page): Promise<{ balise: string; nom: string; aMatbadge: boolean }[]> {
-  return page.evaluate(() =>
-    [...document.querySelectorAll('#storybook-root .mat-badge')].map((e) => ({ balise: e.tagName.toLowerCase(), nom: e.getAttribute('aria-label') ?? '', aMatbadge: e.hasAttribute('matbadge') })),
+export async function hotesDeBadge(page: Page): Promise<{ balise: string; nom: string; aMatbadge: boolean; aAriaLabel: boolean }[]> {
+  return page.evaluate(
+    (src) => {
+      const nomDe = (0, eval)(src) as (e: Element) => string;
+      return [...document.querySelectorAll('#storybook-root .mat-badge')].map((e) => ({
+        balise: e.tagName.toLowerCase(),
+        nom: nomDe(e),
+        aMatbadge: e.hasAttribute('matbadge'),
+        aAriaLabel: e.hasAttribute('aria-label'),
+      }));
+    },
+    NOM_ACCESSIBLE_SRC,
   );
 }
 

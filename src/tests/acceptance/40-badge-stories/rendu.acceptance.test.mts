@@ -218,7 +218,11 @@ describe.skipIf(!avecChrome)(titre('AC7 : Sizes, Positions, States et Content (D
   it('AC7 — Positions : 8 hôtes (4 mat-icon puis 4 button) dans l’ordre, badges « 1 » et « 8 », deux lignes (une par support)', async () => {
     const { page, evenements } = await banc.ouvrir(STORIES.Positions);
     expect(await bilanFin(page, STORIES.Positions, evenements)).toBe('');
-    expect((await hotesDeBadge(page)).map((h) => [h.balise, h.nom])).toEqual([...ICONES.map((n) => ['mat-icon', n]), ...BOUTONS.map((n) => ['button', n])]);
+    const hotes = await hotesDeBadge(page);
+    expect(hotes.map((h) => [h.balise, h.nom])).toEqual([...ICONES.map((n) => ['mat-icon', n]), ...BOUTONS.map((n) => ['button', n])]);
+    // Les boutons n'ont pas d'aria-label (le libellé visible est leur nom) ; les icônes en ont un.
+    expect(hotes.filter((h) => h.balise === 'button').map((h) => h.aAriaLabel)).toEqual([false, false, false, false]);
+    expect(hotes.filter((h) => h.balise === 'mat-icon').map((h) => h.aAriaLabel)).toEqual([true, true, true, true]);
     const icones = [];
     const boutons = [];
     for (const nom of ICONES) icones.push(await mesurerHote(page, nom));
@@ -234,19 +238,20 @@ describe.skipIf(!avecChrome)(titre('AC7 : Sizes, Positions, States et Content (D
     expect(Math.min(...boutons.map((m) => m.rect.top))).toBeGreaterThan(Math.max(...icones.map((m) => m.rect.bottom)) - 1);
   }, T);
 
-  it('AC7 — Positions : le libellé visible des boutons est « Messages », contenu dans leur nom accessible', async () => {
+  it('AC7 — Positions : le nom accessible des boutons est leur libellé visible « Messages, … » (sans aria-label), le badge aria-hidden n’y entre pas', async () => {
     const { page } = await banc.ouvrir(STORIES.Positions);
     const arbre = await arbreAccessibilite(page);
     for (const nom of BOUTONS) expect(arbre.filter((n) => n.role === 'button' && n.name === nom), nom).toHaveLength(1);
-    // Libellé visible : texte du bouton hors badge (le libellé est dans un élément interne de Material).
-    const libelles = await page.$$eval('#storybook-root button', (bs) =>
+    // Libellé visible : texte du bouton hors badge ; il est identique au nom accessible et le bouton n'a pas d'aria-label.
+    const boutons = await page.$$eval('#storybook-root button', (bs) =>
       bs.map((b) => {
         const copie = b.cloneNode(true) as HTMLElement;
         copie.querySelectorAll(':scope > span[aria-hidden="true"]').forEach((e) => e.remove());
-        return (copie.textContent ?? '').replace(/\s+/g, ' ').trim();
+        return { libelle: (copie.textContent ?? '').replace(/\s+/g, ' ').trim(), aAriaLabel: b.hasAttribute('aria-label') };
       }),
     );
-    expect(libelles).toEqual(['Messages', 'Messages', 'Messages', 'Messages']);
+    expect(boutons.map((b) => b.libelle)).toEqual(BOUTONS);
+    expect(boutons.map((b) => b.aAriaLabel)).toEqual([false, false, false, false]);
   }, T);
 
   it('AC7 — Positions : les badges after et before voisins ne se chevauchent pas (mise en page)', async () => {
