@@ -10,6 +10,7 @@
 @use './styles/material-angular/icon-button' as material-icon-button;
 @use './styles/material-angular/checkbox' as material-checkbox;
 @use './styles/material-angular/slide-toggle' as material-slide-toggle;
+@use './styles/material-angular/badge' as material-badge;
 
 $themes: (
   "azur": (
@@ -87,6 +88,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-icon-button.theme();
   @include material-checkbox.theme();
   @include material-slide-toggle.theme();
+  @include material-badge.theme();
 }
 
 @for $i from 0 through 4 {
