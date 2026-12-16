@@ -17,7 +17,7 @@ Le résultat est une issue rédigée sur le gabarit `modele-issue.md` (dans ce d
 Ces décisions valent pour toutes les issues de stories ; ne pas les remettre en question auprès de l'utilisateur.
 
 1. **Langue** : l'issue est rédigée en français (seuls les titres de section du gabarit, `What is the problem?` et `Evidence`, restent en anglais), comme les règles `.claude/rules/`.
-2. **Couleurs hors périmètre** : la couleur reste celle du thème intégré au catalogue ; pas de classes `secondary`, `success`…, ni de reprise des familles `--app-color-*`. Un écart de couleur avec Figma est noté dans « Hors périmètre », jamais corrigé.
+2. **Couleur dans le périmètre** : chaque issue ajoute les classes de couleur globales du composant, sur le modèle de `src/styles/material-angular/button.scss` (déjà faits : `slide-toggle.scss`, `checkbox.scss`, `badge.scss`) : `primary`, `secondary`, `tertiary`, `error`, `success`, `info`, `warning`, le défaut de Material pour le composant restant **sans classe** (le chercher dans `_m3-<composant>.scss`, ne pas le supposer : il vaut `primary`, mais aussi `secondary`, `error`, un neutre `surface`…). Jetons uniquement (décision 3), repris du mixin du composant dans `src/styles/_roles.scss` quand il existe ; `secondary`, `tertiary`, `error` lisent `--mat-sys-*`, `success`, `info`, `warning` lisent `--app-color-*`. L'issue demande aussi le contrôle `color` du Playground et une story `Colors` au code d'intégration littéral. Hors périmètre : les familles personnalisées `--app-color-*` détectées automatiquement (classe `perso`, `ColorFamilyScope`) et la refonte de la page du catalogue (ses classes locales restent). Seule exception : un composant sans aucune couleur (la page n'en montre aucune, aucun mixin dans `_roles.scss`, aucun jeton d'accent dans `_m3-<composant>.scss`), à prouver dans l'issue. Figma ne définit pas les couleurs nommées ; un écart de couleur avec la maquette est noté dans « Hors périmètre », jamais corrigé.
 3. **Jetons uniquement** : un écart de taille ou de forme ne se corrige que par les jetons `mat.<composant>-overrides`, selon `.claude/rules/material-angular-selecteurs.md` (jamais de classe interne `.mat-mdc-*` ni `::ng-deep`). Si les jetons ne suffisent pas, s'arrêter et demander.
 4. **Figma par le MCP desktop seulement** : la maquette se lit avec le serveur MCP Figma desktop (fichier du design system ouvert chez l'utilisateur). Si le MCP est inaccessible, si la sélection est vide ou si le nœud du composant est introuvable, s'arrêter et alerter l'utilisateur : pas d'autre source (ni capture, ni URL, ni MCP distant, ni mémoire).
 5. **Aucune création sans go explicite** : l'issue n'est créée qu'après un go explicite de l'utilisateur sur le brouillon (« go », « crée-la »…). Une absence de réponse, une remarque ou une question n'est pas un go.
@@ -40,6 +40,7 @@ Lire, pour le composant visé :
   - `.claude/rules/material-angular-selecteurs.md` : surcharges par jetons uniquement.
 - **Jetons de Material** : `node_modules/@angular/material/<composant>/_m3-<composant>.scss` (tailles, formes, épaisseurs par défaut) et la classe Material du composant (`MatSlideToggle`, `MatCheckbox`…) dans `node_modules/@angular/material/<composant>/`.
 - **Surcharges existantes** : `src/styles/material-angular/` (un fichier par composant), pour savoir si une surcharge existe déjà.
+- **Couleur** : le mixin du composant dans `src/styles/_roles.scss` (`roles.<composant>(…)`, ce que la page du catalogue pose pour chaque rôle), les classes de couleur locales de la page (`.secondaire`, `.tertiaire`, `.perso`…) et le défaut de couleur du composant dans `_m3-<composant>.scss`. Pour un composant à overlay, la façon dont la classe atteint le panneau par l'API publique (`panelClass`, `class` du menu, `matTooltipClass`).
 
 Repérer les cas particuliers qui changent le périmètre ou les tests :
 
@@ -64,6 +65,8 @@ Avec le serveur MCP Figma desktop uniquement :
 Si le MCP est inaccessible, si la sélection est vide ou si le nœud est introuvable : s'arrêter et alerter l'utilisateur, sans continuer avec une autre source.
 
 Le nœud n'est jamais écrit dans ce skill ni dans le gabarit : il est propre à chaque issue et va dans `{{noeud-figma}}`.
+
+**Sans Figma, seulement si l'utilisateur le demande** (« sur le catalogue uniquement », « non comparé à Figma ») : sauter cette étape et la décision figée 4, ne pas appeler le MCP. Dans le gabarit, retirer les phrases de comparaison et le nœud (`{{noeud-figma}}`, `{{nom-figma}}`, `{{variantes-figma}}`, `{{bilan-comparaison}}`, la puce Figma d'« Evidence »), mettre en tête du corps une bannière « ⚠️ **Non comparé à Figma.** … » et le tag `non-compare-figma` dans les `tags` de la meta du fichier de stories (la bannière de la page Docs vient de l'issue qui l'affiche), et reprendre la mention dans « Hors périmètre » et « Evidence ».
 
 ### 3. Questions à l'utilisateur
 
