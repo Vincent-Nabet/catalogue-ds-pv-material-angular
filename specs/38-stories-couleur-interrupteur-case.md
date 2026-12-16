@@ -96,13 +96,17 @@ Définitions communes :
 - **Code affiché** d'une story : `parameters.docs.source.code` si présent, sinon le résultat de `parameters.docs.source.transform(code, { args })` ; côté outils d'IA, le bloc entre clôtures de `npx storybook tools docs show-story --storyId <id>`.
 - **Comparaison à `main`** : les images et les instantanés sont produits aussi par une copie jetable de `origin/main` (`git worktree add` dans un dossier temporaire, `npm ci`, `ng serve --port 4301`), atteinte par `BASE_URL=http://localhost:4301`, avec `CHROME_PATH` défini si Chrome n'est pas au chemin habituel.
 
-1. **Feuilles de styles : forme**
-   Étant donné les fichiers `src/styles/material-angular/checkbox.scss` et `src/styles/material-angular/slide-toggle.scss`,
-   Quand on les lit et qu'on lit `src/styles.scss`,
-   Alors chacun expose un `@mixin theme()` ; `styles.scss` les `@use` (alias `material-checkbox`, `material-slide-toggle`, après `material-icon-button`) et inclut `material-checkbox.theme()` puis `material-slide-toggle.theme()` **dans le bloc** `:is(#{$selecteurs-themes-app}) { … }` qui inclut déjà les trois autres (pas dans un thème Material prédéfini) ;
-   et toutes les règles de classe sont dans `@layer material-angular`, sélecteurs **`mat-checkbox.<classe>`** / **`mat-slide-toggle.<classe>`** pour chacune des 6 classes, jamais une classe nue ;
-   et les valeurs passent uniquement par `mat.checkbox-overrides((…))` / `mat.slide-toggle-overrides((…))` avec des variables `var(--mat-sys-…)` ou `var(--app-color-…)` ;
-   et aucun des fichiers ne contient `.mat-mdc-`, `.mdc-`, `::ng-deep`, `[class*`, `!important`, ni couleur en dur (`#` suivi de 3 à 8 chiffres hexadécimaux, `rgb(`, `rgba(`, `hsl(`, `oklch(`) ; **ni jeton de forme, de taille ou d'opacité** : `slide-toggle.scss` ne contient pas `shape`, `size`, `width`, `height` ni `opacity`, `checkbox.scss` ni `shape`, `size`, `opacity` (la vérification porte sur les noms de jetons, les commentaires n'en contiennent pas non plus).
+1. **Feuilles de styles : forme (source pour les interdits, CSS compilé pour les jetons)**
+   Étant donné les fichiers `src/styles/material-angular/checkbox.scss` et `src/styles/material-angular/slide-toggle.scss` et `src/styles.scss`,
+   Quand on lit le **source** de ces trois fichiers, puis qu'on **compile** `src/styles.scss` en CSS (`npx sass --no-source-map --load-path=node_modules src/styles.scss`, ou `sass.compile('src/styles.scss', { loadPaths: ['node_modules'] })` depuis un test : `sass` est déjà en `devDependencies` ; vérifié sur `main` à `8f2139f` : code de sortie 0, aucun message, environ 1 s, 82 ko de CSS ; `--load-path=src/styles` est inutile),
+   Alors, **dans le source** : chacun des deux fichiers expose un `@mixin theme()` ; `styles.scss` les `@use` (alias `material-checkbox`, `material-slide-toggle`, après `material-icon-button`) et inclut `material-checkbox.theme()` puis `material-slide-toggle.theme()` **dans le bloc** `:is(#{$selecteurs-themes-app}) { … }` qui inclut déjà les trois autres (pas dans un thème Material prédéfini) ;
+   et **dans le source** des deux fichiers, aucun `.mat-mdc-`, `.mdc-`, `::ng-deep`, `[class*`, `!important`, ni couleur en dur (`#` suivi de 3 à 8 chiffres hexadécimaux, `rgb(`, `rgba(`, `hsl(`, `oklch(`) ; **ni jeton de forme, de taille ou d'opacité** : `slide-toggle.scss` ne contient pas `shape`, `size`, `width`, `height` ni `opacity`, `checkbox.scss` ni `shape`, `size`, `opacity` (la vérification porte sur les noms de jetons, les commentaires n'en contiennent pas non plus). Le source n'impose **ni forme ni table** : le dev peut y écrire `mat.checkbox-overrides((…))` / `mat.slide-toggle-overrides((…))` ou réutiliser `roles.checkbox()` / `roles.slide-toggle()` de `_roles.scss` (dont les jetons n'apparaissent alors pas dans ces fichiers) : aucune vérification de jeton ni de valeur ne lit ce texte ;
+   et **dans le CSS compilé**, les règles dont le **sélecteur** contient `mat-checkbox` ou `mat-slide-toggle` (les propriétés `--mat-checkbox-*` des blocs `html.density-*`, déjà présentes dans la sortie, ne comptent pas : seul le sélecteur compte) sont toutes :
+   - dans `@layer material-angular` (aucune hors couche) ;
+   - de sélecteur `<préfixe> mat-checkbox.<classe>` (resp. `mat-slide-toggle.<classe>`) où `<préfixe>` est **le même** `:is(html.theme-importe, html.theme-app, …)` que celui de la règle `[matButton].secondary` du même CSS compilé, et `<classe>` l'une des 6 : jamais une classe nue ni un autre élément ;
+   - présentes pour chacune des 6 classes, sur chacun des deux composants ;
+   - composées uniquement de propriétés `--mat-checkbox-<jeton>` (resp. `--mat-slide-toggle-<jeton>`) dont la valeur est **exactement** `var(--mat-sys-…)` (`secondary`, `tertiary`, `error`) ou `var(--app-color-…)` (`success`, `info`, `warning`), sans valeur en dur ;
+   - et, pour chaque classe, l'**ensemble** des déclarations de ses règles (fusionnées, quel que soit le nombre de règles) est exactement : case, les 7 jetons `selected-*` du critère 3 (plus, toléré, `selected-pressed-icon-color` valant `fg`, que `roles.checkbox` pose et que le CSS de Material ne lit pas) et, pour `error` seulement, en plus les 7 jetons du critère 4 ; interrupteur, les 12 jetons du critère 5 ; chaque jeton vaut la variable de couleur attendue (`fg`, `on-fg`, `container`, `on-container` de la classe, voir « Variables de couleur »). Aucun autre jeton : ni forme, ni taille, ni opacité, ni état désactivé.
 
 2. **Périmètre des fichiers**
    Étant donné la branche d'implémentation,
@@ -138,7 +142,7 @@ Définitions communes :
 6. **Thèmes Material : classes sans effet**
    Étant donné le thème `azur` (`globals=theme:azur;scheme:light`),
    Quand on ouvre la story `Colors` de chaque composant,
-   Alors sur chaque hôte les jetons des critères 3 à 5 sont vides et chaque rendu (carré, coche, piste, poignée, libellé) est identique à celui du même composant sans classe (carré coché `rgb(0, 92, 187)`).
+   Alors sur chaque hôte les jetons des critères 3 à 5 sont vides et chaque rendu (carré, coche ou barre, piste, poignée, libellé) est identique à celui du même composant sans classe (carré coché `rgb(0, 92, 187)`), y compris les cases indéterminées de la story de la case.
 
 7. **`--mat-*-shape` et jetons hors couleur inchangés**
    Étant donné les stories `Playground`, `Colors`, `States`, `Variants`, `Disabled`, `Options` de l'interrupteur et toutes celles de la case,
@@ -182,19 +186,27 @@ Définitions communes :
 10. **Story `Colors` de la case à cocher**
     Étant donné `formulaires-case-à-cocher--colors`,
     Quand on l'ouvre (Design system clair puis sombre),
-    Alors elle contient exactement **7** cases, dans l'ordre de `COLORS`, toutes **cochées**, actives, non requises, libellé après, de noms accessibles `primary`, `secondary`, `tertiary`, `error`, `success`, `info`, `warning`, portant chacune la classe de son nom (aucune pour `primary`), et rendues comme au critère 3 ;
-    et son code affiché (page Docs et `show-story`) contient exactement ces 8 lignes, au caractère près, sans `NgComponentOutlet`, `<div` ni `style="` :
+    Alors elle contient exactement **14** cases : pour chaque couleur de `COLORS`, dans l'ordre, une case **cochée** puis une case **indéterminée** (soit, dans l'ordre du DOM, `primary` cochée, `primary` indéterminée, `secondary` cochée, `secondary` indéterminée, etc.), toutes actives, non requises, libellé après ; les 7 cochées ont pour noms accessibles `primary`, `secondary`, `tertiary`, `error`, `success`, `info`, `warning`, les 7 indéterminées `primary (indéterminée)`, `secondary (indéterminée)`, `tertiary (indéterminée)`, `error (indéterminée)`, `success (indéterminée)`, `info (indéterminée)`, `warning (indéterminée)` ; chaque case porte la classe de sa couleur (aucune pour `primary`) ; les cochées ont `checked === true`, les indéterminées `indeterminate === true`, `checked === false` et `aria-checked="mixed"` (voir « États d'une case ») ; toutes sont rendues comme au critère 3 (cochée et indéterminée : même carré et même coche ou barre) ;
+    et la disposition est une ligne par couleur (nom de la couleur, case cochée, case indéterminée), comme `Colors` des boutons ; seul l'ordre du DOM ci-dessus est vérifié ;
+    et son code affiché (page Docs et `show-story`) contient exactement ces 15 lignes, au caractère près, sans `NgComponentOutlet`, `<div` ni `style="` :
     ```html
-    <!-- error colore aussi la case décochée, indéterminée et son libellé -->
+    <!-- Cochée, puis indéterminée. error colore aussi la case décochée et son libellé -->
     <mat-checkbox checked>primary</mat-checkbox>
+    <mat-checkbox [indeterminate]="true">primary (indéterminée)</mat-checkbox>
     <mat-checkbox class="secondary" checked>secondary</mat-checkbox>
+    <mat-checkbox class="secondary" [indeterminate]="true">secondary (indéterminée)</mat-checkbox>
     <mat-checkbox class="tertiary" checked>tertiary</mat-checkbox>
+    <mat-checkbox class="tertiary" [indeterminate]="true">tertiary (indéterminée)</mat-checkbox>
     <mat-checkbox class="error" checked>error</mat-checkbox>
+    <mat-checkbox class="error" [indeterminate]="true">error (indéterminée)</mat-checkbox>
     <mat-checkbox class="success" checked>success</mat-checkbox>
+    <mat-checkbox class="success" [indeterminate]="true">success (indéterminée)</mat-checkbox>
     <mat-checkbox class="info" checked>info</mat-checkbox>
+    <mat-checkbox class="info" [indeterminate]="true">info (indéterminée)</mat-checkbox>
     <mat-checkbox class="warning" checked>warning</mat-checkbox>
+    <mat-checkbox class="warning" [indeterminate]="true">warning (indéterminée)</mat-checkbox>
     ```
-    avec `docs.source.code` **littéral** (aucun `${}`), précédé dans le fichier du commentaire « Littéral (et non construit depuis COLORS) … Garder aligné sur COLORS » (règle `.claude/rules/storybook-code-integration.md`) ; la story n'a pas de `play`.
+    (ordre des attributs du critère 8 : `class` en premier, puis `checked` ou `[indeterminate]="true"`, comme dans `States`.) Le `docs.source.code` est **littéral** (aucun `${}`), précédé dans le fichier du commentaire « Littéral (et non construit depuis COLORS) … Garder aligné sur COLORS » (règle `.claude/rules/storybook-code-integration.md`) ; la story n'a pas de `play`.
 
 11. **Story `Colors` de l'interrupteur**
     Étant donné `formulaires-interrupteur--colors`,
@@ -217,7 +229,7 @@ Définitions communes :
     Étant donné `storybook-static/index.json`,
     Quand on liste les entrées `story` des titres `Formulaires/Interrupteur` et `Formulaires/Case à cocher`,
     Alors les noms, dans l'ordre, sont `Playground`, `Colors`, `States`, `Variants`, `Disabled`, `Options`, `Square Shape` pour l'interrupteur et `Playground`, `Colors`, `States`, `Disabled`, `Variants`, `Options`, `Nested` pour la case, avec les ids du critère « Ids » (7 stories chacun) ; les entrées `docs` `formulaires-interrupteur--docs` et `formulaires-case-à-cocher--docs` existent ; la liste des 9 titres distincts de la spec #34 (critère 3) est **inchangée** ;
-    et `Colors` n'a pas de `play` : seules `States`, `Disabled` et `Options` en ont (specs #30 et #34, critère 12) ; les 7 stories de chaque fichier se terminent sans erreur ;
+    et `Colors` n'a pas de `play` (la case y compris, avec ses 14 cases) : seules `States`, `Disabled` et `Options` en ont (specs #30 et #34, critère 12) ; les 7 stories de chaque fichier se terminent sans erreur ;
     et `States`, `Variants`, `Disabled`, `Options` (et `Nested`, `SquareShape`) gardent leur rendu, leur code affiché et leur `play` : les critères de rendu et de code des specs #30 (7, 8, 9 à 13) et #34 (6 à 12) passent tels quels.
 
 13. **Pages du catalogue et boutons : rendu identique**
@@ -230,8 +242,8 @@ Définitions communes :
 14. **Accessibilité : axe sans violation, Design system clair et sombre**
     Étant donné le Storybook construit,
     Quand on ouvre chacune des 14 stories (7 par fichier) avec `globals=theme:app;scheme:light` puis `scheme:dark`, qu'on attend la fin de la story (y compris `play`), puis qu'on lance axe-core (version installée) sur `#storybook-root`,
-    Alors les 28 analyses renvoient **0 violation** (règles par défaut, `color-contrast` comprise), et `<html>` porte `theme-app` et `scheme-light`, respectivement `scheme-dark` ;
-    et, case seulement, sur `…--playground` réglé à `color: 'error'` avec chacun de ces états : décochée, cochée, indéterminée, puis `label: ''` (nom par `aria-label`), clair et sombre : 0 violation (12 analyses de plus).
+    Alors les 28 analyses (14 stories × 2 modes) renvoient **0 violation** (règles par défaut, `color-contrast` comprise), et `<html>` porte `theme-app` et `scheme-light`, respectivement `scheme-dark` ;
+    et, case seulement, sur `…--playground` réglé à `color: 'error'`, **6 configurations** : {décochée (`checked: false`, `indeterminate: false`), cochée (`checked: true`), indéterminée (`indeterminate: true`)} × {libellé par défaut, `label: ''` (nom par `aria-label`)}, chacune en clair et en sombre : 6 × 2 = **12 analyses de plus**, 0 violation, soit **40 analyses au total** (28 + 12).
 
 15. **Budget du bundle initial**
     Étant donné un dépôt propre après `npm ci`,
@@ -247,7 +259,7 @@ Définitions communes :
 17. **Vérifications manuelles (non automatisables)**
     Étant donné `npm run storybook` lancé, thème Design system, clair puis sombre,
     Quand on ouvre la page Docs de `Formulaires/Case à cocher` et de `Formulaires/Interrupteur`,
-    Alors « Show code » de `Colors` et du `Playground` est lisible, le panneau « Accessibility » ne signale aucune violation sur `Colors`, l'aspect (carré, coche, barre, piste, poignée, libellé `error`) correspond aux sections « Personnalisation (jetons) » des pages `/composants/case-a-cocher` et `/composants/interrupteur` du catalogue (classes `.secondaire`, `.tertiaire`, `.erreur`, `.invalide`) et à la variante `Error` de Figma pour la case (comparaison visuelle, sans MCP) ; la coche des couleurs `success` et `warning` en clair reste lisible à l'œil. L'icône « Incomplete snippet » est une limite connue (règle `storybook-code-integration.md`).
+    Alors « Show code » de `Colors` et du `Playground` est lisible (14 cases cochées et indéterminées pour la case), le panneau « Accessibility » ne signale aucune violation sur `Colors`, l'aspect (carré, coche, barre, piste, poignée, libellé `error`) correspond aux sections « Personnalisation (jetons) » des pages `/composants/case-a-cocher` et `/composants/interrupteur` du catalogue (classes `.secondaire`, `.tertiaire`, `.erreur`, `.invalide`) et à la variante `Error` de Figma pour la case (comparaison visuelle, sans MCP) ; la coche des couleurs `success` et `warning` en clair reste lisible à l'œil. L'icône « Incomplete snippet » est une limite connue (règle `storybook-code-integration.md`).
 
 ## Hors périmètre
 
@@ -256,7 +268,7 @@ Définitions communes :
 - Variante `error` de l'interrupteur à l'état éteint, couleur des états désactivés, du halo de focus, de l'ondulation (`ripple`) : ceux de Material.
 - Écarts de taille, de forme (hors `SquareShape` existant) et d'opacité ; largeur de la barre de l'indéterminée.
 - Effet des classes dans les palettes Material (`azur`…) : comme `button.scss`, **thèmes du design system uniquement** (critère 6).
-- Story `Colors` montrant aussi les états décoché et indéterminé de la case : ils se règlent dans le Playground (critère 9).
+- Story `Colors` montrant aussi l'état **décoché** de la case (seule `error` le colore ; il se règle dans le Playground, critère 9). L'état indéterminé, lui, **est** dans la story (critère 10, attendu 3 de l'issue).
 - Signal Forms, validation, `mat-error`, intégration à un formulaire.
 - Toute modification de `tokens/`, de `TOKENS-*.md`, de `src/styles/themes-*/`, de `_roles.scss`, de `button.scss`, `fab.scss`, `icon-button.scss`, de la page d'un composant du catalogue, de `storySorts` ou de `.claude/rules/`.
 - Brancher `/test-stories` (`@storybook/addon-vitest`), toute nouvelle dépendance.
@@ -267,15 +279,16 @@ Définitions communes :
 
 | Fichier | Changement |
 |---|---|
-| `src/styles/material-angular/checkbox.scss` (nouveau) | Mixin `theme()` : pour les 6 couleurs, `mat-checkbox.<c>` dans `@layer material-angular`, `mat.checkbox-overrides` (7 jetons `selected-*` du critère 3) ; pour `error` seulement, les 7 jetons `unselected-*` et `label-text-color`. `secondary`, `tertiary`, `error` lisent `--mat-sys-*`, `success`, `info`, `warning` lisent `--app-color-*` (même répartition que `button.scss`). |
-| `src/styles/material-angular/slide-toggle.scss` (nouveau) | Même forme : `mat-slide-toggle.<c>`, 12 jetons du critère 5. Les rôles de `_roles.scss` (`checkbox`, `slide-toggle`) ou une table propre au fichier (comme `button.scss`) conviennent ; `_roles.scss` ne change pas. |
+| `src/styles/material-angular/checkbox.scss` (nouveau) | Mixin `theme()` : pour les 6 couleurs, `mat-checkbox.<c>` dans `@layer material-angular`, 7 jetons `selected-*` du critère 3 (via `mat.checkbox-overrides` ou `roles.checkbox()`) ; pour `error` seulement, les 7 jetons `unselected-*` et `label-text-color` (que `roles.checkbox()` ne pose pas). Seul le **CSS compilé** est vérifié pour les jetons (critère 1). `secondary`, `tertiary`, `error` lisent `--mat-sys-*`, `success`, `info`, `warning` lisent `--app-color-*` (même répartition que `button.scss`). |
+| `src/styles/material-angular/slide-toggle.scss` (nouveau) | Même forme : `mat-slide-toggle.<c>`, 12 jetons du critère 5. Les rôles de `_roles.scss` (`checkbox`, `slide-toggle`) ou une table propre au fichier (comme `button.scss`) conviennent, au choix du dev : le critère 1 vérifie le CSS compilé, pas la forme du source ; `_roles.scss` ne change pas (`roles.checkbox()` et `roles.slide-toggle()` construisent `var(--mat-sys-<rôle>)` ou, pour `custom`, `var(--r-*)` : ils ne conviennent donc pas tels quels à `success`, `info` et `warning`, qui lisent `--app-color-*`, ni à la partie `unselected-*` de `error`). |
 | `src/styles.scss` | 2 `@use` et 2 `@include` dans le bloc `:is(#{$selecteurs-themes-app})` (critère 1). |
-| `.storybook/stories/case-a-cocher.stories.ts` | `COLORS`, `color` dans `PlaygroundArgs`, `argTypes`, `controls.include`, la fonction partagée (liste blanche, `class` en premier), story `Colors` après `Playground`. |
+| `.storybook/stories/case-a-cocher.stories.ts` | `COLORS`, `color` dans `PlaygroundArgs`, `argTypes`, `controls.include`, la fonction partagée (liste blanche, `class` en premier), story `Colors` après `Playground` (7 couleurs, cochée puis indéterminée : 14 cases, critère 10). |
 | `.storybook/stories/interrupteur.stories.ts` | Idem. |
 
 **Tests d'acceptation** (bot tests, `src/tests/acceptance/38-stories-couleur-interrupteur-case/`) :
 
-- critères 1, 2, 8 (déclarations, même fonction, tableau de `transform` appelé sur le source), 10 et 11 (littéral, commentaire), 12 (`index.json`) : lecture de fichiers, `git diff origin/main...HEAD`, `storybook-static/index.json` ;
+- critère 1 : lecture du source des trois fichiers (forme de `styles.scss`, interdits) et **compilation de `src/styles.scss`** par l'API JS de `sass` (`sass.compile('src/styles.scss', { loadPaths: ['node_modules'] })`, vérifiée) ; le CSS obtenu est analysé par un petit découpage de texte (règles, sélecteur, couche, déclarations) sans ajouter de dépendance (`postcss` n'est qu'une dépendance transitive, absente de `package.json`) ;
+- critères 2, 8 (déclarations, même fonction, tableau de `transform` appelé sur le source), 10 et 11 (littéral, commentaire), 12 (`index.json`) : lecture de fichiers, `git diff origin/main...HEAD`, `storybook-static/index.json` ;
 - critères 3 à 7, 9, 10, 11, 12, 14 : `puppeteer-core` sur `storybook-static` servi en local ; les outils de `src/tests/acceptance/30-interrupteur-stories/outils.mts` et `34-case-a-cocher-stories/outils.mts` (serveur, canal, `changerArgs`, `bilanFin`) conviennent ; sondes et lecture des jetons par `getComputedStyle` ; sur une case désactivée, `click()` natif (jamais `fireEvent.click`, qui la basculerait : spec #34) ;
 - critère 13 : `scripts/captures.mjs` (`--routes`, `--themes`, `--schemes`, `--out`, `BASE_URL` ; options vérifiées) et un script d'instantané ; critère 15 : sortie de `npm run build` (voir `budget-initial.acceptance.test.mts`) ; critère 16 : scripts de `package.json` ; critère 17 : manuel.
 
