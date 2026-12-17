@@ -100,7 +100,7 @@ describe.skipIf(!avecChrome)(titre('AC14 : axe sans violation sur les 6 stories,
 // Critère 15 : carte « Badge » de l'Introduction
 // ============================================================================================
 describe.skipIf(!avecChrome)(titre('AC15 : carte « Badge » de l’Introduction'), () => {
-  it('AC15 — la carte est un lien vers ?path=/docs/boutons-et-indicateurs-badge--docs, badge « Stories » ; « Boutons et indicateurs » : 4 / 9 avec stories, « Formulaires » : 2 / 10', async () => {
+  it('AC15 — la carte est un lien vers ?path=/docs/boutons-et-indicateurs-badge--docs, badge « Stories » ; « Boutons et indicateurs » : 5 / 9 avec stories (spec #46), « Formulaires » : 2 / 10', async () => {
     const { page, base } = await banc.nouvellePage();
     await page.goto(`${base}/iframe.html?id=introduction--docs&viewMode=docs`, { waitUntil: 'load' });
     await page.waitForSelector('.intro-card', { timeout: 30_000 });
@@ -123,7 +123,7 @@ describe.skipIf(!avecChrome)(titre('AC15 : carte « Badge » de l’Introduction
     expect(r.balise).toBe('a');
     expect(r.href ?? '').toMatch(/\?path=\/docs\/boutons-et-indicateurs-badge--docs$/);
     expect(r.badge).toBe('Stories');
-    expect(r.boutons).toBe('4 / 9 avec stories');
+    expect(r.boutons).toBe('5 / 9 avec stories');
     expect(r.formulaires).toBe('2 / 10 avec stories');
   }, T);
 });

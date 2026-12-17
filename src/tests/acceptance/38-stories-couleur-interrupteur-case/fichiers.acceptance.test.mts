@@ -62,7 +62,7 @@ describe('Spec #38 — AC1 : feuilles de styles, source', () => {
     expect(rang('material-slide-toggle')).toBeGreaterThan(rang('material-icon-button'));
   });
 
-  it('AC1 — styles.scss inclut material-checkbox.theme() puis material-slide-toggle.theme() dans le bloc :is(#{$selecteurs-themes-app}) des trois autres, puis material-badge.theme() en dernier (spec #40)', () => {
+  it('AC1 — styles.scss inclut material-checkbox.theme() puis material-slide-toggle.theme() dans le bloc :is(#{$selecteurs-themes-app}) des trois autres, puis material-badge.theme() (spec #40) et material-progress-bar.theme() en dernier (spec #46)', () => {
     const source = lire(STYLES_SCSS);
     const ouverture = ':is(#{$selecteurs-themes-app})';
     const debut = source.indexOf(ouverture);
@@ -70,7 +70,7 @@ describe('Spec #38 — AC1 : feuilles de styles, source', () => {
     // Le bloc commence à l'accolade qui suit la parenthèse fermante (et non à l'interpolation `#{`).
     const bloc = entreDelimiteurs(source, debut + ouverture.length, '{');
     const inclusions = [...bloc.matchAll(/@include\s+([\w-]+)\.theme\(\s*\)/g)].map((m) => m[1]);
-    expect(inclusions).toEqual(['material-button', 'material-fab', 'material-icon-button', 'material-checkbox', 'material-slide-toggle', 'material-badge']);
+    expect(inclusions).toEqual(['material-button', 'material-fab', 'material-icon-button', 'material-checkbox', 'material-slide-toggle', 'material-badge', 'material-progress-bar']);
     // Et nulle part ailleurs dans le fichier.
     expect(source.match(/material-checkbox\.theme\(/g) ?? []).toHaveLength(1);
     expect(source.match(/material-slide-toggle\.theme\(/g) ?? []).toHaveLength(1);
@@ -396,7 +396,7 @@ describe('Spec #38 — AC12 : index.json et stories existantes', () => {
     expect(indexStatique().find((e) => e.id === c.docs)?.type, `${c.docs} absente`).toBe('docs');
   });
 
-  it('AC12 — les 10 titres distincts du critère 3 de la spec #40 (les 9 de la spec #34 plus « Boutons et indicateurs/Badge ») sont inchangés, dans l’ordre', () => {
+  it('AC12 — les 11 titres distincts du critère 3 de la spec #46 (les 10 de la spec #40 plus « Boutons et indicateurs/Barre de progression ») sont inchangés, dans l’ordre', () => {
     expect([...new Set(indexStatique().map((e) => e.title))]).toEqual([
       'Introduction',
       'Fondations/Couleurs',
@@ -406,6 +406,7 @@ describe('Spec #38 — AC12 : index.json et stories existantes', () => {
       'Boutons et indicateurs/Boutons/Bouton icône',
       'Boutons et indicateurs/Boutons/FAB',
       'Boutons et indicateurs/Badge',
+      'Boutons et indicateurs/Barre de progression',
       'Formulaires/Case à cocher',
       'Formulaires/Interrupteur',
     ]);
