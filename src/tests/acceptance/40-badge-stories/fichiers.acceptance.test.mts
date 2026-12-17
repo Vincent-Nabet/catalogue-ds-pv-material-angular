@@ -5,6 +5,7 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ecartMainTsHorsStories } from '../helpers.mts';
 import {
   CLASSES,
   CONTROLES,
@@ -147,9 +148,10 @@ describe('Spec #40 — AC3 : rang dans le menu', () => {
     expect([...new Set(indexStatique().map((e) => e.title))]).toEqual(TITRES_ATTENDUS);
   });
 
-  it('AC3 — .storybook/main.ts n’est pas modifié (git diff --quiet origin/main...HEAD)', () => {
-    const r = git(['diff', '--quiet', plageMain(), '--', '.storybook/main.ts']);
-    expect(r.code, r.sortie).toBe(0);
+  // Spec #43 : `main.ts` gagne la liste `stories` des fixtures de démonstration (derrière STORIES_DEMO=1) ;
+  // le reste du fichier (storySorts, addons, framework, core) reste identique à main.
+  it('AC3 — .storybook/main.ts n’est pas modifié hors de la liste stories (storySorts, addons, framework, core identiques à main ; spec #43)', () => {
+    expect(ecartMainTsHorsStories()).toBe('');
   });
 });
 
@@ -550,7 +552,7 @@ describe('Spec #40 — AC17 : périmètre des fichiers', () => {
   });
 
   // Garde-fou : vert avant l'implémentation, il doit le rester.
-  it('AC17 — garde-fou : button.scss, fab.scss, icon-button.scss, _roles.scss, themes-app/, tokens/, TOKENS-*.md, preview, main.ts, introduction.mdx, src/app/, projects/, package*.json et angular.json inchangés', () => {
+  it('AC17 — garde-fou : button.scss, fab.scss, icon-button.scss, _roles.scss, themes-app/, tokens/, TOKENS-*.md, preview, main.ts (hors liste stories, spec #43), introduction.mdx, src/app/, projects/, package*.json et angular.json inchangés', () => {
     const r = git([
       'diff',
       '--quiet',
@@ -565,7 +567,6 @@ describe('Spec #40 — AC17 : périmètre des fichiers', () => {
       ':(glob)TOKENS-*.md',
       '.storybook/preview.ts',
       '.storybook/preview-head.html',
-      '.storybook/main.ts',
       '.storybook/stories/introduction.mdx',
       'src/app/',
       'projects/',
@@ -574,6 +575,8 @@ describe('Spec #40 — AC17 : périmètre des fichiers', () => {
       'angular.json',
     ]);
     expect(r.code, r.sortie).toBe(0);
+    // Spec #43 : seule la liste `stories` de main.ts peut changer (fixtures derrière STORIES_DEMO=1).
+    expect(ecartMainTsHorsStories()).toBe('');
   });
 });
 

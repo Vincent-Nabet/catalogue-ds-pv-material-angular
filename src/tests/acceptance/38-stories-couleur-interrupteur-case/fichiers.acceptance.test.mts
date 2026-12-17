@@ -3,6 +3,7 @@
 // même fonction), 10 et 11 (littéral, commentaire, pas de play), 12 (index.json).
 //   npx vitest run --config src/tests/vitest.acceptance.config.mts src/tests/acceptance/38-stories-couleur-interrupteur-case
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ecartMainTsHorsStories } from '../helpers.mts';
 import {
   CASE,
   CLASSES,
@@ -249,7 +250,7 @@ describe('Spec #38 — AC2 : périmètre des fichiers', () => {
   });
 
   // Garde-fou : vert avant l'implémentation, il doit le rester.
-  it('AC2 — garde-fou : button.scss, fab.scss, icon-button.scss, _roles.scss, themes-app/, tokens/, TOKENS-*.md, preview, main.ts, src/app/ (inventaire.ts retiré depuis la spec #40), projects/, package*.json et angular.json inchangés', () => {
+  it('AC2 — garde-fou : button.scss, fab.scss, icon-button.scss, _roles.scss, themes-app/, tokens/, TOKENS-*.md, preview, main.ts (hors liste stories, spec #43), src/app/ (inventaire.ts retiré depuis la spec #40), projects/, package*.json et angular.json inchangés', () => {
     const r = git([
       'diff',
       '--quiet',
@@ -264,7 +265,6 @@ describe('Spec #38 — AC2 : périmètre des fichiers', () => {
       ':(glob)TOKENS-*.md',
       '.storybook/preview.ts',
       '.storybook/preview-head.html',
-      '.storybook/main.ts',
       'src/app/',
       'projects/',
       'package.json',
@@ -272,6 +272,8 @@ describe('Spec #38 — AC2 : périmètre des fichiers', () => {
       'angular.json',
     ]);
     expect(r.code, r.sortie).toBe(0);
+    // Spec #43 : seule la liste `stories` de main.ts peut changer (fixtures derrière STORIES_DEMO=1).
+    expect(ecartMainTsHorsStories()).toBe('');
   });
 });
 
