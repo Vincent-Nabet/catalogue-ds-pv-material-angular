@@ -132,18 +132,19 @@ const TITRES_ATTENDUS = [
   'Boutons et indicateurs/Boutons/Bouton icône',
   'Boutons et indicateurs/Boutons/FAB',
   'Boutons et indicateurs/Badge',
+  'Boutons et indicateurs/Barre de progression',
   'Formulaires/Case à cocher',
   'Formulaires/Interrupteur',
 ];
 
 describe('Spec #40 — AC3 : rang dans le menu', () => {
-  it('AC3 — buildIndex : les 10 titres distincts, dans l’ordre (Badge entre FAB et Case à cocher)', async () => {
+  it('AC3 — buildIndex : les 11 titres distincts, dans l’ordre (Badge entre FAB et Barre de progression, spec #46)', async () => {
     const { buildIndex } = await import('storybook/internal/core-server');
     const index = await buildIndex({ configDir: resolve(RACINE, '.storybook'), packageJson: {} } as Parameters<typeof buildIndex>[0]);
     expect([...new Set(Object.values(index.entries).map((e) => e.title))]).toEqual(TITRES_ATTENDUS);
   }, 180_000);
 
-  it('AC3 — storybook-static/index.json : les mêmes 10 titres, dans l’ordre', () => {
+  it('AC3 — storybook-static/index.json : les mêmes 11 titres, dans l’ordre', () => {
     expect([...new Set(indexStatique().map((e) => e.title))]).toEqual(TITRES_ATTENDUS);
   });
 
@@ -358,11 +359,11 @@ describe('Spec #40 — AC15 : inventaire, carte « Badge » passée en « Storie
     expect(indexStatique().some((e) => e.id === STORIES.Playground)).toBe(true);
   });
 
-  it('AC15 — l’inventaire compte toujours 37 cartes, dont 6 avec story (31 « À venir »)', async () => {
+  it('AC15 — l’inventaire compte toujours 37 cartes, dont 7 avec story (30 « À venir », depuis la spec #46)', async () => {
     const cartes = (await inventaire()).flatMap((c) => c.familles.flatMap((f) => f.composants));
     expect(cartes).toHaveLength(37);
-    expect(cartes.filter((c) => c.story)).toHaveLength(6);
-    expect(cartes.filter((c) => !c.story)).toHaveLength(31);
+    expect(cartes.filter((c) => c.story)).toHaveLength(7);
+    expect(cartes.filter((c) => !c.story)).toHaveLength(30);
   });
 
   it('AC15 — git diff --numstat origin/main...HEAD -- .storybook/inventaire.ts : une ligne ajoutée, une ligne retirée', () => {
@@ -390,14 +391,14 @@ describe('Spec #40 — AC16 : feuille de styles, source', () => {
     expect(source.match(/@use\s+['"]\.\/styles\/material-angular\/badge['"]\s+as\s+material-badge\s*;/g) ?? []).toHaveLength(1);
   });
 
-  it('AC16 — styles.scss inclut material-badge.theme() dans le bloc :is(#{$selecteurs-themes-app}), après les cinq autres feuilles', () => {
+  it('AC16 — styles.scss inclut material-badge.theme() dans le bloc :is(#{$selecteurs-themes-app}), après les cinq autres feuilles (et avant material-progress-bar, spec #46)', () => {
     const source = lire(STYLES_SCSS);
     const ouverture = ':is(#{$selecteurs-themes-app})';
     const debut = source.indexOf(ouverture);
     expect(debut, 'bloc :is(#{$selecteurs-themes-app}) absent').toBeGreaterThanOrEqual(0);
     const bloc = entreDelimiteurs(source, debut + ouverture.length, '{');
     const inclusions = [...bloc.matchAll(/@include\s+([\w-]+)\.theme\(\s*\)/g)].map((m) => m[1]);
-    expect(inclusions).toEqual(['material-button', 'material-fab', 'material-icon-button', 'material-checkbox', 'material-slide-toggle', 'material-badge']);
+    expect(inclusions).toEqual(['material-button', 'material-fab', 'material-icon-button', 'material-checkbox', 'material-slide-toggle', 'material-badge', 'material-progress-bar']);
     expect(source.match(/material-badge\.theme\(/g) ?? []).toHaveLength(1);
   });
 

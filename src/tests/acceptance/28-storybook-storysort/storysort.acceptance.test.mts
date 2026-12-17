@@ -44,6 +44,8 @@ const TITRES_INDEX_ATTENDUS = [
   'Boutons et indicateurs/Boutons/FAB',
   // Ajouté par la spec #40 (badge) : critère 3, entre FAB et les Formulaires.
   'Boutons et indicateurs/Badge',
+  // Ajouté par la spec #46 (barre de progression) : critère 3, entre Badge et les Formulaires.
+  'Boutons et indicateurs/Barre de progression',
   // Ajoutés par les specs #34 (case à cocher) et #30 (interrupteur) : liste de leur critère 3.
   'Formulaires/Case à cocher',
   'Formulaires/Interrupteur',
