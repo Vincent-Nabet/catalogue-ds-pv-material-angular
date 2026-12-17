@@ -61,6 +61,15 @@ Titres et ids de la démonstration (ids mesurés, sans accent par choix) :
 
 Chaque fichier a une meta `component: MatButton` (avec `moduleMetadata({ imports: [MatButton] })`) et une story `Exemple` au template `<button matButton>Bouton</button>` (id `…--exemple`). Ils importent `preview` depuis `'../preview'`.
 
+## Écarts assumés
+
+Écarts entre l'issue #43 et cette spec, chacun avec sa raison :
+
+- **Lecture du tag (meta seule)** : l'issue dit « la meta du composant (ou de ses stories) » ; la spec lit **la meta seule**. Raison : la page Docs porte les tags de la meta (`preparedMeta.tags`) et pas ceux d'une story (mesuré : une story taguée dans une meta sans le tag ne déclenche pas la bannière) ; le skill de rédaction pose déjà le tag dans la meta ; lire aussi les stories obligerait à parcourir chacune d'elles, pour un cas qui n'existe pas. Le critère 7 teste ce choix.
+- **Périmètre (`.claude/skills/issue-stories/SKILL.md`)** : l'issue limite le périmètre à `.storybook/` ; la spec modifie aussi `.claude/skills/issue-stories/SKILL.md` (critères 12 et 13). Raison : le paragraphe « Sans Figma » y dit que « la bannière de la page Docs vient de l'issue qui l'affiche » ; une fois la bannière affichée par la page Docs, cette phrase serait fausse et les 30 issues suivantes (#44 à #74) la recopieraient. Le changement se limite à ce paragraphe.
+
+Le texte de la bannière n'est **plus** un écart : il reprend la phrase de l'issue telle quelle (voir « Définitions communes »).
+
 ## User story
 
 En tant que designer ou intégrateur qui lit la page Docs d'un composant dans Storybook,
@@ -72,17 +81,17 @@ afin de ne pas prendre pour référence un rendu que personne n'a vérifié dans
 Définitions communes :
 
 - **Tag** : la chaîne `non-compare-figma`.
-- **Texte de la bannière** (U+2019 pour les deux apostrophes ; un seul espace après « Figma. ») :
-  `Non comparé à Figma. Ce rendu a été écrit d’après le catalogue seul : les tailles, formes et couleurs n’ont pas été vérifiées dans la maquette.`
-  La première phrase, « Non comparé à Figma. », est dans un élément `<strong>`, premier enfant de la bannière.
+- **Texte de la bannière** : le titre de l'issue, puis la phrase d'explication de l'issue **telle quelle** (apostrophe droite U+0027 dans `n'ont`, espaces ordinaires, un seul espace après « Figma. ») :
+  `Non comparé à Figma. Ce composant reprend la page du catalogue ; ses tailles, formes et couleurs n'ont pas été vérifiées contre la maquette Figma.`
+  La première phrase, « Non comparé à Figma. », est dans un élément `<strong>`, premier enfant de la bannière ; le reste est le texte qui suit, tel quel.
 - **Build de démonstration** : `STORIES_DEMO=1 npm run build-storybook -- --output-dir=<dossier hors storybook-static>`. **Build ordinaire** : `npm run build-storybook` (sans la variable).
 - **Page Docs** : `iframe.html?viewMode=docs&id=<id>&globals=theme:<thème>;scheme:<mode>` du Storybook construit, servi en local, ouverte avec `puppeteer-core` (Chrome comme dans `src/tests/acceptance/40-badge-stories/outils.mts` : `CHROME_PATH` ou chemins connus ; sans Chrome, les critères de rendu sont « skipped » avec la raison). Les ids à accents sont passés par `encodeURIComponent`. Attendre la présence de `.sbdocs-content`, puis 1,5 s.
 - **Combinaisons** : thèmes `app`, `app-medium-contrast`, `app-high-contrast`, `app-monochrome`, `azur`, `violet`, `rose`, `vert`, `orange`, `cyan` × modes `light`, `dark` (20).
 
 1. **Mécanisme : le conteneur Docs lit les tags de la meta**
    Étant donné `.storybook/docs-container.ts`,
-   Quand on lit son texte source,
-   Alors il contient la chaîne `non-compare-figma` (une seule constante), l'appel `resolveOf('meta'` et la propriété `preparedMeta`, `role: 'note'` (ou `role="note"`) et un `try`/`catch` autour de l'appel ; il ne contient ni `dangerouslySetInnerHTML`, ni `csfFile.meta`, ni titre ou id de story (aucune des sous-chaînes `Boutons et indicateurs`, `Formulaires`, `Fondations`, `--docs`), ni `import` depuis `src/` ou `projects/` ; `DocsContainerTheme` reste exporté sous ce nom et `git diff origin/main...HEAD -- .storybook/preview.ts` est vide.
+   Quand on lit son texte source **dont les commentaires (`/* … */`, dont le JSDoc, et `// …`) sont retirés** (le JSDoc exigé par « Impact technique » mentionne naturellement `csfFile.meta`, `preparedMeta` ou le tag : seules les occurrences hors commentaire comptent),
+   Alors, dans ce source sans commentaires, la chaîne `non-compare-figma` apparaît **exactement une fois** (la constante du tag), et il contient l'appel `resolveOf('meta'` et la propriété `preparedMeta`, `role: 'note'` (ou `role="note"`) et un `try`/`catch` autour de l'appel ; il ne contient ni `dangerouslySetInnerHTML`, ni `csfFile.meta`, ni titre ou id de story (aucune des sous-chaînes `Boutons et indicateurs`, `Formulaires`, `Fondations`, `--docs`), ni `import` depuis `src/` ou `projects/` ; `DocsContainerTheme` reste exporté sous ce nom et `git diff origin/main...HEAD -- .storybook/preview.ts` est vide.
 
 2. **Couleurs : uniquement des jetons `--mat-sys-*`**
    Étant donné le source de `.storybook/docs-container.ts`,
@@ -141,8 +150,8 @@ Définitions communes :
 
 13. **Le skill de rédaction ne renvoie plus à « l'issue qui l'affiche »**
     Étant donné `.claude/skills/issue-stories/SKILL.md`,
-    Quand on lit le paragraphe « **Sans Figma, seulement si l'utilisateur le demande** »,
-    Alors il contient toujours `non-compare-figma` dans les `tags` de la meta, ne contient plus la formule « la bannière de la page Docs vient de l'issue qui l'affiche » et dit que la page Docs affiche la bannière **toute seule** à partir de ce tag, en nommant `.storybook/docs-container.ts` ; le reste du fichier est inchangé (le diff ne touche que ce paragraphe).
+    Quand on lit le paragraphe qui commence par `**Sans Figma, seulement si l'utilisateur le demande**` (ligne 69 sur `main` à `61cd2ac`, seule ligne du fichier qui contient `non-compare-figma`),
+    Alors ce paragraphe contient toujours la sous-chaîne `non-compare-figma` ; il contient les sous-chaînes exactes `toute seule` et `.storybook/docs-container.ts` ; il ne contient plus la sous-chaîne exacte `vient de l'issue qui l'affiche` (aujourd'hui : « (la bannière de la page Docs vient de l'issue qui l'affiche) ») ; le reste du fichier est inchangé : `git diff origin/main...HEAD -- .claude/skills/issue-stories/SKILL.md` ne touche que les lignes de ce paragraphe (aucune ligne ajoutée ou retirée ailleurs). Formulation attendue de la parenthèse, par exemple : « (la page Docs affiche la bannière toute seule à partir de ce tag, via `.storybook/docs-container.ts`) » ; seules les trois sous-chaînes sont imposées.
 
 14. **Contrôles du projet au vert, bundle inchangé**
     Étant donné un dépôt propre après `npm ci`,
@@ -169,7 +178,7 @@ Définitions communes :
 
 | Fichier | Changement |
 |---|---|
-| `.storybook/docs-container.ts` | `DocsContainerTheme` rend `DocsContainer` avec, avant `props.children`, la bannière quand la meta porte le tag. Une fonction pure `metaNonComparee(context)` (`context.resolveOf('meta', ['meta']).preparedMeta.tags.includes(TAG)` dans un `try`/`catch` qui répond `false`) ; un composant `BanniereNonComparee` (`createElement('div', { role: 'note', style })` : `strong` + texte du critère 5). Style en ligne, jetons seuls : `boxSizing: 'border-box'`, `margin: '0 0 24px'`, `padding: '12px 16px'`, `border: '1px solid var(--mat-sys-outline)'`, `borderRadius: 'var(--mat-sys-corner-small)'`, `background: 'var(--mat-sys-secondary-container)'`, `color: 'var(--mat-sys-on-secondary-container)'`, `font: 'var(--mat-sys-body-medium)'` (valeurs du prototype mesuré). Commentaire JSDoc en français : tag, origine (`.claude/skills/issue-stories/SKILL.md`), cas « page sans fichier attaché », choix de `preparedMeta`. |
+| `.storybook/docs-container.ts` | `DocsContainerTheme` rend `DocsContainer` avec, avant `props.children`, la bannière quand la meta porte le tag. Une fonction pure `metaNonComparee(context)` (`context.resolveOf('meta', ['meta']).preparedMeta.tags.includes(TAG)` dans un `try`/`catch` qui répond `false`) ; un composant `BanniereNonComparee` (`createElement('div', { role: 'note', style })` : `strong` + texte des définitions communes). Style en ligne, jetons seuls : `boxSizing: 'border-box'`, `margin: '0 0 24px'`, `padding: '12px 16px'`, `border: '1px solid var(--mat-sys-outline)'`, `borderRadius: 'var(--mat-sys-corner-small)'`, `background: 'var(--mat-sys-secondary-container)'`, `color: 'var(--mat-sys-on-secondary-container)'`, `font: 'var(--mat-sys-body-medium)'` (valeurs du prototype mesuré). Commentaire JSDoc en français : tag, origine (`.claude/skills/issue-stories/SKILL.md`), cas « page sans fichier attaché », choix de `preparedMeta`. |
 | `.storybook/main.ts` | `stories` : les deux globs existants, plus `...(process.env['STORIES_DEMO'] === '1' ? ['./fixtures/**/*.stories.ts'] : [])`, avec un commentaire en français (démonstration de la bannière, `STORIES_DEMO=1`, hors menu par défaut). Le prototype mesuré utilisait un test de valeur non vide ; la spec impose `=== '1'` (critère 4 : `0` ne charge rien). |
 | `.storybook/tsconfig.json` | `include` : ajouter `./fixtures/**/*.ts`. |
 | `.storybook/fixtures/*.stories.ts` (4 nouveaux) | Les 4 fichiers du Contexte, avec un commentaire de tête par fichier (ce que le cas démontre). Le format est celui des stories existantes (`preview.meta({...})`, `meta.story({...})`, imports de `@storybook/angular-vite`). |
