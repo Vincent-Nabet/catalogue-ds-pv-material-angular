@@ -66,7 +66,7 @@ Si le MCP est inaccessible, si la sélection est vide ou si le nœud est introuv
 
 Le nœud n'est jamais écrit dans ce skill ni dans le gabarit : il est propre à chaque issue et va dans `{{noeud-figma}}`.
 
-**Sans Figma, seulement si l'utilisateur le demande** (« sur le catalogue uniquement », « non comparé à Figma ») : sauter cette étape et la décision figée 4, ne pas appeler le MCP. Dans le gabarit, retirer les phrases de comparaison et le nœud (`{{noeud-figma}}`, `{{nom-figma}}`, `{{variantes-figma}}`, `{{bilan-comparaison}}`, la puce Figma d'« Evidence »), mettre en tête du corps une bannière « ⚠️ **Non comparé à Figma.** … » et le tag `non-compare-figma` dans les `tags` de la meta du fichier de stories (la bannière de la page Docs vient de l'issue qui l'affiche), et reprendre la mention dans « Hors périmètre » et « Evidence ».
+**Sans Figma, seulement si l'utilisateur le demande** (« sur le catalogue uniquement », « non comparé à Figma ») : sauter cette étape et la décision figée 4, ne pas appeler le MCP. Dans le gabarit, retirer les phrases de comparaison et le nœud (`{{noeud-figma}}`, `{{nom-figma}}`, `{{variantes-figma}}`, `{{bilan-comparaison}}`, la puce Figma d'« Evidence »), mettre en tête du corps une bannière « ⚠️ **Non comparé à Figma.** … » et le tag `non-compare-figma` dans les `tags` de la meta du fichier de stories (la page Docs affiche la bannière toute seule à partir de ce tag, via `.storybook/docs-container.ts`), et reprendre la mention dans « Hors périmètre » et « Evidence ».
 
 ### 3. Questions à l'utilisateur
 

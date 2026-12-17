@@ -1,7 +1,12 @@
 import { defineMain } from '@storybook/angular-vite/node';
 
 export default defineMain({
-  stories: ['./stories/**/*.mdx', './stories/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  stories: [
+    './stories/**/*.mdx',
+    './stories/**/*.stories.@(js|jsx|mjs|ts|tsx)',
+    // Démonstration de la bannière « Non comparé à Figma » : hors menu par défaut, chargée avec STORIES_DEMO=1.
+    ...(process.env['STORIES_DEMO'] === '1' ? ['./fixtures/**/*.stories.ts'] : []),
+  ],
   addons: [
     {
       name: 'addon-storybook-sync',

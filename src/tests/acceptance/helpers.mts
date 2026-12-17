@@ -164,3 +164,68 @@ export function nombre(valeur: number, avecUnite = false): RegExp {
   const alt = [...variantes].join('|');
   return new RegExp(`(?<![\\d,.])(?:${alt})(?![\\d])${avecUnite ? '\\s*\\**\\s*kB' : ''}`);
 }
+
+// ---------- `.storybook/main.ts` hors liste `stories` (spec #43) ----------
+
+/** Position du crochet fermant qui répond au crochet ouvrant `ouvrant` (chaînes et commentaires ignorés). */
+function crochetFermant(texte: string, ouvrant: number): number {
+  let profondeur = 0;
+  let chaine: string | null = null;
+  for (let j = ouvrant; j < texte.length; j++) {
+    const c = texte[j];
+    if (chaine) {
+      if (c === '\\') j++;
+      else if (c === chaine) chaine = null;
+      continue;
+    }
+    if (c === '/' && texte[j + 1] === '/') {
+      j = texte.indexOf('\n', j);
+      if (j < 0) break;
+    } else if (c === '/' && texte[j + 1] === '*') {
+      j = texte.indexOf('*/', j + 2) + 1;
+      if (j <= 0) break;
+    } else if (c === "'" || c === '"' || c === '`') chaine = c;
+    else if (c === '[') profondeur++;
+    else if (c === ']' && --profondeur === 0) return j;
+  }
+  return -1;
+}
+
+/**
+ * Texte de `main.ts` privé de la propriété `stories: [...]` (remplacée par un repère) et des lignes de
+ * commentaire `//` qui la précèdent immédiatement : ce qui reste (`storySorts`, `addons`, `framework`,
+ * `core`) doit être identique à celui de `main`.
+ */
+export function mainTsHorsStories(texte: string): string {
+  const m = /^[ \t]*stories:\s*\[/m.exec(texte);
+  if (!m) return texte;
+  const fin = crochetFermant(texte, m.index + m[0].length - 1);
+  if (fin < 0) return texte;
+  const avant = texte.slice(0, m.index).split('\n');
+  // Dernier élément : fragment vide avant le retour à la ligne qui précède `stories:`.
+  const reste = avant.pop() as string;
+  while (avant.length && /^\s*\/\//.test(avant[avant.length - 1])) avant.pop();
+  const apres = texte.slice(fin + 1).replace(/^\s*,/, '');
+  return `${avant.join('\n')}\n${reste}<STORIES>${apres}`;
+}
+
+/** Contenu d'un fichier à la base commune de `origin/main` (ou `ACCEPTANCE_MAIN_REF`) et de HEAD. */
+export function lireSurBase(chemin: string): string {
+  const ref = process.env['ACCEPTANCE_MAIN_REF'] ?? 'origin/main';
+  const base = spawnSync('git', ['merge-base', ref, 'HEAD'], { cwd: RACINE, encoding: 'utf8' });
+  if (base.status !== 0) throw new Error(`git merge-base ${ref} HEAD a échoué : ${base.stderr}`);
+  const r = spawnSync('git', ['show', `${base.stdout.trim()}:${chemin}`], { cwd: RACINE, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error(`git show ${chemin} a échoué : ${r.stderr}`);
+  return r.stdout;
+}
+
+/**
+ * Garde « `.storybook/main.ts` inchangé » des specs #30, #34, #38 et #40, assouplie par la spec #43 : seule la
+ * liste `stories` (et ses commentaires) peut changer (ajout des fixtures de démonstration derrière `STORIES_DEMO`) ;
+ * `storySorts`, `addons`, `framework` et `core` restent identiques à ceux de `main`. Chaîne vide si c'est le cas.
+ */
+export function ecartMainTsHorsStories(): string {
+  const avant = mainTsHorsStories(lireSurBase('.storybook/main.ts'));
+  const apres = mainTsHorsStories(lire('.storybook/main.ts'));
+  return avant === apres ? '' : `.storybook/main.ts diffère de main hors de la liste stories :\n--- main\n${avant}\n--- HEAD\n${apres}`;
+}
