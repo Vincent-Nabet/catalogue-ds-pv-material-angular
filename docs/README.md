@@ -17,6 +17,12 @@ Catalogue visuel des composants **Angular Material 22**, destiné aux designers 
 | [bibliotheque-fondations.md](bibliotheque-fondations.md) | Bibliothèque Angular `@isagri/catalogue-fondations` (pages Fondations, jetons, composants de présentation) : points d'entrée, ce que l'hôte fournit, build, limites | on touche aux pages Fondations, aux calculs de jetons ou aux composants `Specimen` |
 | [inspecteur-contraste.md](inspecteur-contraste.md) | Mode qui affiche le rapport de contraste de chaque texte (axe-core dans le navigateur) : usage, lecture des badges, fonctionnement, limites | on veut voir l'effet d'un thème sur le contraste, écran par écran |
 
+### Storybook
+
+| Fichier | Contenu | À lire quand… |
+|---|---|---|
+| [integration-storybook.md](integration-storybook.md) | Intégration des composants dans Storybook : ce qui est livré, recette (stories, couleurs, inventaire), pièges, issues restantes dans l'ordre conseillé | on intègre un composant dans Storybook ou on reprend ce chantier dans une nouvelle session |
+
 ### Construction des thèmes
 
 | Fichier | Contenu | À lire quand… |
@@ -27,7 +33,7 @@ Analyses de référence à la racine du dépôt (lecture seule) : `TOKENS-MD3.md
 
 ## En une minute
 
-- Angular 22.2, Angular Material et CDK 22.2.5, application **zoneless**, SCSS, Vitest, ESLint (angular-eslint).
+- Angular 22.3, Angular Material et CDK 22.3.0, application **zoneless**, SCSS, Vitest, ESLint (angular-eslint).
 - **Interface uniquement en français.**
 - 38 pages (3 pages Fondations + 35 pages de composants), 7 catégories, lazy loading, générées depuis un registre unique (`src/app/core/catalog/catalog.registry.ts`).
 - Chaque page présente des **specimens** (variantes et états) avec un bouton `</>` qui ouvre le code dans une boîte de dialogue avec bouton « Copier ».
