@@ -12,7 +12,7 @@ import preview from '../preview';
  * Police : Material Symbols Outlined, chargée par `.storybook/preview-head.html` ; Material 22 la détecte dans le document et
  * l'adopte comme jeu d'icônes par défaut (aucun fournisseur à déclarer ici).
  * Taille et axes de la police : classes modificatrices de la même feuille, jamais de `style` en ligne : `size-18 | size-36 |
- * size-48` (24 px = défaut), `filled`, `weight-100 | weight-400 | weight-700`, `optical-size-20 | optical-size-48` ; elles se
+ * size-48` (24 px = défaut), `inline` (avec `[inline]="true"`, centre l'icône sur le texte), `filled`, `weight-100 | weight-400 | weight-700`, `optical-size-20 | optical-size-48` ; elles se
  * combinent (`class="filled size-48 primary"`) et n'agissent, comme les couleurs, que sous un thème du design system.
  * Material pose `role="img"` et `aria-hidden="true"` (icône décorative) ; une icône porteuse de sens écrit
  * `aria-hidden="false"` et un `aria-label`.
@@ -60,7 +60,8 @@ function escapeAttribute(text: string): string {
  * Rien n'est écrit pour une valeur par défaut (taille 24, graisse 400, non remplie, couleur `default`) ; les autres sont des
  * classes (`filled size-48 weight-700 primary`), jamais un `style` ; sans `ariaLabel`
  * l'icône est décorative (Material pose `aria-hidden="true"`), sinon `aria-hidden="false"` et `aria-label`.
- * `inline` place l'icône dans une phrase, comme la page.
+ * `inline` place l'icône dans une phrase, comme la page : entrée `[inline]="true"` (taille du texte) et classe `inline`
+ * (`vertical-align: middle`, Material n'en pose pas).
  */
 function playgroundHtml(args: Partial<PlaygroundArgs>): string {
   const { iconName, size, filled, weight, inline, ariaLabel, color } = args;
@@ -69,6 +70,7 @@ function playgroundHtml(args: Partial<PlaygroundArgs>): string {
   const knownSize = SIZES.find((candidate) => candidate === size) ?? DEFAULT_SIZE;
   const knownWeight = WEIGHTS.find((candidate) => candidate === weight) ?? DEFAULT_WEIGHT;
   const classes = [
+    inline === true ? 'inline' : '',
     filled === true ? 'filled' : '',
     knownSize !== DEFAULT_SIZE ? `size-${knownSize}` : '',
     knownWeight !== DEFAULT_WEIGHT ? `weight-${knownWeight}` : '',
@@ -220,7 +222,7 @@ export const Axes = meta.story({
     docs: {
       source: {
         code: `<!-- Dans le texte -->
-<p>Texte avec une icône <mat-icon [inline]="true">info</mat-icon> alignée sur la ligne.</p>
+<p>Texte avec une icône <mat-icon [inline]="true" class="inline">info</mat-icon> alignée sur la ligne.</p>
 
 <!-- Graisse -->
 <mat-icon class="weight-100">settings</mat-icon>
@@ -236,7 +238,7 @@ export const Axes = meta.story({
   render: () => ({
     template: `
       <div style="display: grid; gap: 16px">
-        <div><span style="display: block">Dans le texte</span><p style="margin: 0">Texte avec une icône <mat-icon [inline]="true">info</mat-icon> alignée sur la ligne.</p></div>
+        <div><span style="display: block">Dans le texte</span><p style="margin: 0">Texte avec une icône <mat-icon [inline]="true" class="inline">info</mat-icon> alignée sur la ligne.</p></div>
         <div>
           <span style="display: block">Graisse</span>
           <mat-icon class="weight-100">settings</mat-icon>
@@ -258,6 +260,8 @@ export const Axes = meta.story({
     await expect(paragraph).toContainElement(inlineIcon);
     await expect(getComputedStyle(inlineIcon).fontSize).toBe(getComputedStyle(paragraph).fontSize);
     await expect(getComputedStyle(inlineIcon).fontSize).not.toBe('24px');
+    // Alignement : la classe `inline` centre l'icône sur le texte (Material la laisse sur la ligne de base).
+    await expect(getComputedStyle(inlineIcon).verticalAlign).toBe('middle');
     // Axes de la police : la classe écrite est celle que le navigateur applique.
     const gears = canvas.getAllByText('settings');
     await expect(gears).toHaveLength(5);

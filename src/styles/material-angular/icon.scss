@@ -13,6 +13,10 @@
 //   Remplie       : `class="filled"` (axe `FILL` à 1).
 //   Graisse       : `class="weight-100 | weight-400 | weight-700"` (axe `wght`).
 //   Taille optique: `class="optical-size-20 | optical-size-48"` (axe `opsz`).
+//   Dans le texte : `class="inline"`, avec `[inline]="true"` (`vertical-align: middle`). Material ne pose pas de
+//                   `vertical-align` : par défaut l'icône repose sur la ligne de base, dépasse le haut des minuscules et
+//                   agrandit la ligne. `[inline]` ne rend aucun attribut (seulement une classe interne de Material,
+//                   interdite comme sélecteur) : d'où cette classe du projet, à écrire en plus de `[inline]="true"`.
 //   Les classes se combinent : `class="filled size-48 weight-700 primary"`.
 //
 // Combinaison des axes : une seule propriété `font-variation-settings` pour trois classes. Chaque classe pose sa variable
@@ -63,6 +67,9 @@ $optical-sizes: (20, 48);
       }
     }
 
+    mat-icon.inline {
+      vertical-align: middle;
+    }
     mat-icon.filled {
       @include -variations(--icon-fill, "'FILL' 1");
     }
