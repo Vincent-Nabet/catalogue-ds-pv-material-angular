@@ -45,7 +45,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
       {
         label: '',
         composants: [
-          { label: 'Bouton bascule', icon: 'toggle_on', api: 'mat-button-toggle' },
+          { label: 'Bouton bascule', icon: 'toggle_on', api: 'mat-button-toggle', story: 'boutons-et-indicateurs-bouton-bascule--playground' },
           { label: 'Badge', icon: 'notification_important', api: 'matBadge', story: 'boutons-et-indicateurs-badge--playground' },
           { label: 'Icône', icon: 'emoji_symbols', api: 'mat-icon' },
           { label: 'Barre de progression', icon: 'linear_scale', api: 'mat-progress-bar', story: 'boutons-et-indicateurs-barre-de-progression--playground' },
