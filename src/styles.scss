@@ -12,6 +12,7 @@
 @use './styles/material-angular/slide-toggle' as material-slide-toggle;
 @use './styles/material-angular/badge' as material-badge;
 @use './styles/material-angular/progress-bar' as material-progress-bar;
+@use './styles/material-angular/progress-spinner' as material-progress-spinner;
 
 $themes: (
   "azur": (
@@ -91,6 +92,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-slide-toggle.theme();
   @include material-badge.theme();
   @include material-progress-bar.theme();
+  @include material-progress-spinner.theme();
 }
 
 @for $i from 0 through 4 {
