@@ -21,6 +21,7 @@
 @use './styles/material-angular/chips' as material-chips;
 @use './styles/material-angular/tabs' as material-tabs;
 @use './styles/material-angular/card' as material-card;
+@use './styles/material-angular/divider' as material-divider;
 
 $themes: (
   "azur": (
@@ -109,6 +110,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-chips.theme();
   @include material-tabs.theme();
   @include material-card.theme();
+  @include material-divider.theme();
 }
 
 @for $i from 0 through 4 {
