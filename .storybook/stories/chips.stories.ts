@@ -85,10 +85,12 @@ interface PlaygroundArgs {
 
 /**
  * Échappe le texte injecté comme contenu d'un gabarit Angular : HTML, plus `@`, `{` et `}` (bloc de contrôle ou ICU pour Angular : sans
- * entité, le gabarit ne compile pas).
+ * entité, le gabarit ne compile pas), et `{{` neutralisé en `{ {` : Angular décode les entités avant de chercher une interpolation,
+ * `&#123;&#123; b &#125;&#125;` serait évalué.
  */
 function escapeText(text: string): string {
   return text
+    .replace(/\{(?=\{)/g, '{ ')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
