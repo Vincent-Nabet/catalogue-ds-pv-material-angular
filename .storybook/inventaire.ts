@@ -68,7 +68,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
       { label: 'Curseur', icon: 'tune', api: 'mat-slider', story: 'formulaires-curseur--playground' },
       { label: 'Sélecteur de date', icon: 'calendar_month', api: 'mat-datepicker' },
       { label: 'Sélecteur d’heure', icon: 'schedule', api: 'mat-timepicker' },
-      { label: 'Chips', icon: 'label', api: 'mat-chip-set' },
+      { label: 'Chips', icon: 'label', api: 'mat-chip-set', story: 'formulaires-chips--playground' },
     ]),
   },
   {
