@@ -85,7 +85,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
     label: 'Mise en page',
     icon: 'dashboard',
     familles: seul([
-      { label: 'Carte', icon: 'crop_landscape', api: 'mat-card' },
+      { label: 'Carte', icon: 'crop_landscape', api: 'mat-card', story: 'mise-en-page-carte--playground' },
       { label: 'Séparateur', icon: 'horizontal_rule', api: 'mat-divider' },
       { label: 'Liste', icon: 'list', api: 'mat-list' },
       { label: 'Grille', icon: 'grid_view', api: 'mat-grid-list' },

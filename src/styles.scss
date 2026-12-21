@@ -20,6 +20,7 @@
 @use './styles/material-angular/slider' as material-slider;
 @use './styles/material-angular/chips' as material-chips;
 @use './styles/material-angular/tabs' as material-tabs;
+@use './styles/material-angular/card' as material-card;
 
 $themes: (
   "azur": (
@@ -107,6 +108,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-slider.theme();
   @include material-chips.theme();
   @include material-tabs.theme();
+  @include material-card.theme();
 }
 
 @for $i from 0 through 4 {
