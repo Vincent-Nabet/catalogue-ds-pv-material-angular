@@ -78,7 +78,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
       { label: 'Barre d’outils', icon: 'web_asset', api: 'mat-toolbar' },
       { label: 'Menu latéral', icon: 'left_panel_open', api: 'mat-sidenav' },
       { label: 'Menu', icon: 'menu_open', api: 'mat-menu' },
-      { label: 'Onglets', icon: 'tab', api: 'mat-tab-group' },
+      { label: 'Onglets', icon: 'tab', api: 'mat-tab-group', story: 'navigation-onglets--playground' },
     ]),
   },
   {

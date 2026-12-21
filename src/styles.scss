@@ -19,6 +19,7 @@
 @use './styles/material-angular/form-field' as material-form-field;
 @use './styles/material-angular/slider' as material-slider;
 @use './styles/material-angular/chips' as material-chips;
+@use './styles/material-angular/tabs' as material-tabs;
 
 $themes: (
   "azur": (
@@ -105,6 +106,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-form-field.theme();
   @include material-slider.theme();
   @include material-chips.theme();
+  @include material-tabs.theme();
 }
 
 @for $i from 0 through 4 {
