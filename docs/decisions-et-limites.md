@@ -198,7 +198,9 @@ L'avertissement a été relevé successivement (500 → 600 → 650 → 700 → 
 
 **Pistes non retenues** : déplacer le date adapter vers les pages (≈ −17 kB, inutile désormais, `app.config.ts` reste fidèle au plan) ; remplacer `mat-nav-list` par une navigation maison (≈ −130 kB, rendu moins fidèle, hors périmètre).
 
-**Mesure finale** : **825,28 kB** (≈ 153 kB transférés). Seuil d'avertissement **inchangé à 880 kB** (aucun relèvement), marge **54,72 kB** sous l'avertissement ; erreur à 1 MB inchangée.
+**Mesure finale de #22** : 825,28 kB (≈ 153 kB transférés), marge 54,72 kB sous l'avertissement à 880 kB.
+
+**Mesure actuelle** (2026-12-21, `main` après #46) : **840,12 kB** (≈ 153 kB transférés, dont `styles` 112,45 kB). Seuil d'avertissement **inchangé à 880 kB** (aucun relèvement), marge **39,88 kB** sous l'avertissement ; erreur à 1 MB inchangée. L'écart avec #22 (+14,84 kB) vient des feuilles de couleur des stories Storybook (`src/styles/material-angular/` : boutons, case à cocher, interrupteur, badge, barre de progression), ≈ 1,7 kB chacune. Le test d'acceptation de #22 (AC4) exige T ≤ 870 kB tant que W vaut 880 kB : il reste **29,88 kB**, soit une quinzaine de feuilles. Les 30 composants Storybook restants dépasseraient cette limite : à chaque feuille, mesurer, puis décider (réduire le CSS émis par composant ou relever W avec justification, `CLAUDE.md`).
 
 ## Particularités d'Angular Material 22 (vérifiées dans les sources installées)
 

@@ -2,7 +2,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Projet : Catalogue Material
 
-Catalogue visuel des composants **Angular Material 22** (designers, intégrateurs). Angular 22.2, Material/CDK 22.2.5, zoneless, SCSS, Vitest. **Interface uniquement en français.** Documentation détaillée dans `docs/` (index : `docs/README.md`) : lire le fichier utile avant de fouiller le code.
+Catalogue visuel des composants **Angular Material 22** (designers, intégrateurs). Angular 22.3, Material/CDK 22.3.0, zoneless, SCSS, Vitest. **Interface uniquement en français.** Documentation détaillée dans `docs/` (index : `docs/README.md`) : lire le fichier utile avant de fouiller le code.
 
 | Pour… | Lire |
 |---|---|
@@ -15,6 +15,7 @@ Catalogue visuel des composants **Angular Material 22** (designers, intégrateur
 | générer/régénérer les thèmes du design system depuis `tokens/` | `docs/generation-themes.md` |
 | voir le rapport de contraste de chaque texte d'une page de composant (bouton « Contraste » de la barre d'outils) | `docs/inspecteur-contraste.md` |
 | comprendre un choix ou un comportement inattendu | `docs/decisions-et-limites.md` |
+| intégrer un composant dans Storybook, ou reprendre ce chantier (recette, couleurs, issues restantes dans l'ordre) | `docs/integration-storybook.md` |
 
 ### Essentiel
 
@@ -33,7 +34,7 @@ Catalogue visuel des composants **Angular Material 22** (designers, intégrateur
 - Angular Material 22 n'a **pas d'API de taille** pour les boutons (sizes/formes = surcharge de jetons `--mat-button-*`) ; `color` est **M2 uniquement** (sans effet) : ne pas l'utiliser.
 - Booléens en binding (`[disabledInteractive]="true"`), `&#64;` pour une arobase dans un template, `hasBackdrop` sur `mat-sidenav-container`, drawers `over`/`push` laissés fermés (piège de focus).
 - Couleurs uniquement via `--mat-sys-*` ; typographie via `--mat-sys-*` (pas de tailles/couleurs en dur).
-- Bundle initial ≈ 825,28 kB (avertissement à 880 kB, marge 54,72 kB ; erreur à 1 MB ; axe-core de l'inspecteur de contraste est un chunk différé, hors bundle initial) : le shell charge des modules Material entiers ; le menu du sélecteur de thème est différé par `@defer (on immediate)` dans `shell.html` (bouton d'attente identique) : ne pas réimporter `MatMenu` ni un composant à overlay dans le shell ; ne relever un budget qu'avec mesure et justification.
+- Bundle initial ≈ 840,12 kB (avertissement à 880 kB, marge 39,88 kB ; chaque feuille de couleur de `src/styles/material-angular/` ajoute ≈ 1,7 kB et le test d'acceptation #22 exige T ≤ 870 kB, voir `docs/integration-storybook.md` ; erreur à 1 MB ; axe-core de l'inspecteur de contraste est un chunk différé, hors bundle initial) : le shell charge des modules Material entiers ; le menu du sélecteur de thème est différé par `@defer (on immediate)` dans `shell.html` (bouton d'attente identique) : ne pas réimporter `MatMenu` ni un composant à overlay dans le shell ; ne relever un budget qu'avec mesure et justification.
 - Thèmes du design system : générés par `npm run themes` dans `src/styles/themes-<nom>/` (défaut `themes-app`) : **ne pas éditer ces fichiers à la main**, relancer le script ; branchés au catalogue (4 entrées `app*` dans `themes.ts`, `angular.json`, `styles.scss`) ; sources lues : ancien format (`tokens/`, zip) ou export natif de Figma (`--source Primitives.zip --source Semantics.zip`) ; tests : `node --test "scripts/themes/*.test.mjs"` (la forme dossier `scripts/themes/` échoue sous Node 24).
 - Thèmes importés : **ni `MatDialog` ni `MatSnackBar`** (confirmations et annonces en ligne, régions `aria-live`) ; le sélecteur n'importe statiquement ni `@angular/forms`, ni `fflate`, ni le générateur (tout vit dans le chunk de la page ou dans le chunk du générateur, chargé au choix du premier fichier) ; `ImportedThemes` doit être injecté dans `ThemeService` **avant** `read()` ; le nom saisi est un libellé (jamais une classe, une clé ou du CSS) ; le CSS importé passe par `validerCss` avant d'être injecté. `scripts/themes/*.mjs` n'est pas couvert par ESLint (relecture à la main).
 - Hors périmètre : `tokens/` et `TOKENS-*.md` (design system distinct, **ne pas modifier**) ; ne pas committer `.mcp.json`, `.mcp.json.tmp`, `.agents/`, `skills-lock.json` dans ce chantier. `.claude/` (skills, `launch.json`) **est versionné** : ce qu'on y met doit pouvoir être sourcé, mais jamais `.claude/settings.local.json` ni de secrets.
@@ -110,6 +111,14 @@ For every change to how the UI looks (you create, change, or delete a component,
 1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
 2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
 3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+### Storybook dans ce projet
+
+- **Intégrer un composant : lire `docs/integration-storybook.md` en premier** (recette, couleurs, pièges, tableau des issues restantes). Le tenir à jour à chaque livraison.
+- Règles qui priment sur le skill `/write-stories` : `.claude/rules/storybook-arborescence.md` (titre `<catégorie>/<composant>` obligatoire, inventaire, `storySorts`), `.claude/rules/storybook-code-integration.md` (autodocs, Playground, code d'intégration littéral, `controls.include`), `.claude/rules/material-angular-selecteurs.md` (jetons `mat.<composant>-overrides` uniquement, jamais de classe interne `.mat-mdc-*` ni `::ng-deep`).
+- Un fichier de stories par composant (`.storybook/stories/<composant>.stories.ts`), avec les sept couleurs (`primary`, `secondary`, `tertiary`, `error`, `success`, `info`, `warning`) par une feuille globale `src/styles/material-angular/<composant>.scss`, le défaut de Material restant sans classe. Renseigner `story` dans `.storybook/inventaire.ts`. Les stories se basent sur le catalogue, pas sur Figma : tag `non-compare-figma` dans la meta (bannière de la page Docs, `.storybook/docs-container.ts`).
+- Ne jamais importer `src/app/` dans `.storybook/`. `/test-stories` est inutilisable (`@storybook/addon-vitest` absent) : s'appuyer sur les tests d'acceptation et sur `npm run build-storybook`.
+- **Ne jamais poser un label `factory:*` sur une issue de sa propre initiative** : le mainteneur décide de l'entrée dans la factory, et ne le demande qu'un numéro à la fois.
 
 <!-- END:storybook-skills -->
 
