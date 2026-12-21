@@ -16,6 +16,7 @@
 @use './styles/material-angular/radio' as material-radio;
 @use './styles/material-angular/button-toggle' as material-button-toggle;
 @use './styles/material-angular/icon' as material-icon;
+@use './styles/material-angular/form-field' as material-form-field;
 
 $themes: (
   "azur": (
@@ -99,6 +100,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-radio.theme();
   @include material-button-toggle.theme();
   @include material-icon.theme();
+  @include material-form-field.theme();
 }
 
 @for $i from 0 through 4 {
