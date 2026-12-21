@@ -15,6 +15,7 @@
 @use './styles/material-angular/progress-spinner' as material-progress-spinner;
 @use './styles/material-angular/radio' as material-radio;
 @use './styles/material-angular/button-toggle' as material-button-toggle;
+@use './styles/material-angular/icon' as material-icon;
 
 $themes: (
   "azur": (
@@ -97,6 +98,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-progress-spinner.theme();
   @include material-radio.theme();
   @include material-button-toggle.theme();
+  @include material-icon.theme();
 }
 
 @for $i from 0 through 4 {
