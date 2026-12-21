@@ -102,7 +102,7 @@ La densité agit sur la hauteur des composants (champs, boutons, listes…). Ell
 
 ## Icônes
 
-- **Material Symbols Outlined**, chargée par `<link>` Google Fonts.
+- **Material Symbols Outlined**, chargée par `<link>` Google Fonts, en **police variable** : l'URL `css2` liste les axes (`opsz,wght,FILL,GRAD@20..48,100..700,0..1,0`). L'ancienne URL `icon?family=Material+Symbols+Outlined` sert une police statique : `FILL`, `wght` et `opsz` n'avaient alors aucun effet à l'écran (le CSS calculé était pourtant correct). Même `<link>` dans `src/index.html` et `.storybook/preview-head.html` ; pour un axe de plus (`GRAD`), élargir la plage dans les deux.
 - `<mat-icon>` pointe dessus grâce à `MatIconRegistry.setDefaultFontSetClass('material-symbols-outlined')` (voir `app.config.ts`). Les noms d'icônes sont des ligatures (`smart_button`, `progress_activity`…) : hors ligne, le nom s'affiche en texte.
 - Les axes de la police se règlent avec `font-variation-settings` (`'FILL' 1`, `'wght' 700`, `'opsz' 48`).
 - Les icônes de `mat-icon` sont décoratives par défaut (`aria-hidden="true"`). Pour une icône porteuse de sens : `aria-hidden="false"` + `aria-label`.
