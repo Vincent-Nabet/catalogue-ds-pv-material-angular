@@ -8,6 +8,8 @@ import preview from '../preview';
  * Couleur : classes globales `secondary`, `tertiary`, `error`, `success`, `info`, `warning` (`src/styles/material-angular/radio.scss`),
  * sur `mat-radio-group` ou `mat-radio-button`, thèmes du design system uniquement ; `primary` est le défaut de Material (aucune classe).
  * Seul le bouton coché est coloré (cercle, point, ondulation, halo) ; décoché et désactivé gardent le rendu du thème.
+ * Disposition : la classe `vertical` (même feuille) empile les boutons d'un groupe en colonne, sans style en ligne ; elle se combine
+ * avec la couleur (`class="secondary vertical"`).
  * Le groupe est nommé par un `aria-label` (Material lui donne `role="radiogroup"`) ; chaque option est un `input type="radio"` natif.
  */
 const meta = preview.meta({
@@ -17,23 +19,23 @@ const meta = preview.meta({
   decorators: [moduleMetadata({ imports: [MatRadioGroup, MatRadioButton] })],
   // Seuls les contrôles du Playground sont listés : masque les propriétés et méthodes que Compodoc déduit de MatRadioGroup.
   // Garder cette liste alignée sur les `argTypes` du Playground.
-  parameters: { layout: 'centered', controls: { include: ['value', 'color', 'state', 'labelPosition', 'disableRipple', 'label'] } },
+  parameters: { layout: 'centered', controls: { include: ['value', 'color', 'orientation', 'state', 'labelPosition', 'disableRipple', 'label'] } },
 });
 
 const COLORS = ['primary', 'secondary', 'tertiary', 'error', 'success', 'info', 'warning'] as const;
 const VALUES = ['s', 'm', 'l'] as const;
 const STATES = ['enabled', 'disabled', 'disabled (focusable)'] as const;
+const ORIENTATIONS = ['vertical', 'horizontal'] as const;
 const LABEL_POSITIONS = ['after', 'before'] as const;
 
 const OPTIONS: Record<(typeof VALUES)[number], string> = { s: 'Petite', m: 'Moyenne', l: 'Grande' };
 const DEFAULT_LABEL = 'Taille';
 
-/** Disposition verticale de la page (classe `colonne`) : mise en page de la story, absente du code d'intégration. */
-const COLUMN = 'style="display: flex; flex-direction: column"';
 
 interface PlaygroundArgs {
   value: (typeof VALUES)[number];
   color: (typeof COLORS)[number];
+  orientation: (typeof ORIENTATIONS)[number];
   state: (typeof STATES)[number];
   labelPosition: (typeof LABEL_POSITIONS)[number];
   disableRipple: boolean;
@@ -52,20 +54,22 @@ function escapeAttribute(text: string): string {
 
 /**
  * HTML du groupe, sur plusieurs lignes : sert au rendu et au code d'intégration de la page Docs. Un arg absent vaut son défaut.
- * `primary` n'écrit aucune classe, `after` aucun attribut ; `state` est posé sur le groupe, `disableRipple` sur chaque bouton.
- * `layout` (attribut `style` du rendu seul) n'apparaît pas dans le code d'intégration.
+ * `primary` n'écrit aucune classe de couleur, `after` aucun attribut ; `state` est posé sur le groupe, `disableRipple` sur chaque bouton.
+ * `orientation` : `vertical` écrit la classe `vertical` de `radio.scss`, après la couleur (`class="secondary vertical"`) ;
+ * `horizontal` (défaut de Material) n'écrit aucune classe de disposition, et pas d'attribut `class` s'il n'y a pas de couleur.
  */
-function playgroundHtml(args: Partial<PlaygroundArgs>, layout = ''): string {
-  const { value, color, state, labelPosition, disableRipple, label } = args;
+function playgroundHtml(args: Partial<PlaygroundArgs>): string {
+  const { value, color, orientation, state, labelPosition, disableRipple, label } = args;
   const known = VALUES.find((candidate) => candidate === value) ?? 'm';
   const name = typeof label === 'string' ? label.trim() : '';
+  const colorName = COLORS.some((candidate) => candidate === color) && color !== 'primary' ? color : '';
+  const classes = [colorName, orientation === 'horizontal' ? '' : 'vertical'].filter(Boolean).join(' ');
   const attributes = [
     `aria-label="${escapeAttribute(name || DEFAULT_LABEL)}"`,
     `value="${known}"`,
-    COLORS.some((candidate) => candidate === color) && color !== 'primary' ? `class="${color}"` : '',
+    classes ? `class="${classes}"` : '',
     labelPosition === 'before' ? 'labelPosition="before"' : '',
     state === 'disabled' ? 'disabled' : state === 'disabled (focusable)' ? '[disabledInteractive]="true" disabled' : '',
-    layout,
   ].filter(Boolean);
   const ripple = disableRipple ? ' [disableRipple]="true"' : '';
   const buttons = VALUES.map((option) => `  <mat-radio-button value="${option}"${ripple}>${OPTIONS[option]}</mat-radio-button>`).join('\n');
@@ -73,15 +77,20 @@ function playgroundHtml(args: Partial<PlaygroundArgs>, layout = ''): string {
 }
 
 /**
- * Option cochée, couleur, état, position du libellé, ondulation et nom accessible du groupe en contrôles ; le code d'intégration
+ * Option cochée, couleur, disposition, état, position du libellé, ondulation et nom accessible du groupe en contrôles ; le code d'intégration
  * s'affiche sous l'aperçu, sur la page Docs. Les classes de couleur n'agissent que sous un thème du design system ; seule
  * l'option cochée est colorée. `state` est posé sur le groupe.
  */
 export const Playground = meta.story({
-  args: { value: 'm', color: 'primary', state: 'enabled', labelPosition: 'after', disableRipple: false, label: DEFAULT_LABEL } as PlaygroundArgs,
+  args: { value: 'm', color: 'primary', orientation: 'vertical', state: 'enabled', labelPosition: 'after', disableRipple: false, label: DEFAULT_LABEL } as PlaygroundArgs,
   argTypes: {
     value: { control: 'inline-radio', options: VALUES, description: 'Option cochée du groupe : s (Petite), m (Moyenne) ou l (Grande)', table: { category: '' } },
     color: { control: 'select', options: COLORS, description: 'Classe de couleur du bouton coché (primary : aucune)', table: { category: '' } },
+    orientation: {
+      control: 'inline-radio',
+      options: ORIENTATIONS,
+      description: 'Disposition du groupe : vertical (classe vertical, boutons en colonne) ou horizontal (aucune classe, boutons en ligne)',
+    },
     state: { control: 'inline-radio', options: STATES, description: 'disabled, ou disabled avec disabledInteractive (posé sur le groupe)' },
     labelPosition: { control: 'inline-radio', options: LABEL_POSITIONS, description: 'Position du libellé (after : aucun attribut)', table: { category: '' } },
     disableRipple: { control: 'boolean', description: 'Sans ondulation (posé sur chaque bouton radio)', table: { category: '' } },
@@ -94,7 +103,7 @@ export const Playground = meta.story({
       },
     },
   },
-  render: (args) => ({ template: playgroundHtml(args as unknown as Partial<PlaygroundArgs>, COLUMN) }),
+  render: (args) => ({ template: playgroundHtml(args as unknown as Partial<PlaygroundArgs>) }),
 });
 
 /** Section « Groupes » du catalogue : vertical, horizontal et libellé avant. Cliquer ou les flèches déplacent la sélection. */
@@ -103,7 +112,7 @@ export const Groups = meta.story({
     docs: {
       source: {
         code: `<!-- Vertical -->
-<mat-radio-group aria-label="Taille" value="m">
+<mat-radio-group aria-label="Taille" value="m" class="vertical">
   <mat-radio-button value="s">Petite</mat-radio-button>
   <mat-radio-button value="m">Moyenne</mat-radio-button>
   <mat-radio-button value="l">Grande</mat-radio-button>
@@ -116,7 +125,7 @@ export const Groups = meta.story({
 </mat-radio-group>
 
 <!-- Libellé avant -->
-<mat-radio-group aria-label="Taille" value="m" labelPosition="before">
+<mat-radio-group aria-label="Taille" value="m" labelPosition="before" class="vertical">
   <mat-radio-button value="s">Petite</mat-radio-button>
   <mat-radio-button value="m">Moyenne</mat-radio-button>
 </mat-radio-group>`,
@@ -128,7 +137,7 @@ export const Groups = meta.story({
       <div style="display: grid; gap: 24px">
         <div>
           <span style="display: block">Vertical</span>
-          <mat-radio-group aria-label="Taille" value="m" style="display: flex; flex-direction: column">
+          <mat-radio-group aria-label="Taille" value="m" class="vertical">
             <mat-radio-button value="s">Petite</mat-radio-button>
             <mat-radio-button value="m">Moyenne</mat-radio-button>
             <mat-radio-button value="l">Grande</mat-radio-button>
@@ -143,7 +152,7 @@ export const Groups = meta.story({
         </div>
         <div>
           <span style="display: block">Libellé avant</span>
-          <mat-radio-group aria-label="Taille" value="m" labelPosition="before" style="display: flex; flex-direction: column">
+          <mat-radio-group aria-label="Taille" value="m" labelPosition="before" class="vertical">
             <mat-radio-button value="s">Petite</mat-radio-button>
             <mat-radio-button value="m">Moyenne</mat-radio-button>
           </mat-radio-group>
@@ -194,13 +203,13 @@ export const Disabled = meta.story({
     docs: {
       source: {
         code: `<!-- Option désactivée -->
-<mat-radio-group aria-label="Taille" value="s">
+<mat-radio-group aria-label="Taille" value="s" class="vertical">
   <mat-radio-button value="s">Petite</mat-radio-button>
   <mat-radio-button value="m" disabled>Moyenne (indisponible)</mat-radio-button>
 </mat-radio-group>
 
 <!-- Groupe désactivé -->
-<mat-radio-group aria-label="Taille" value="m" disabled>
+<mat-radio-group aria-label="Taille" value="m" disabled class="vertical">
   <mat-radio-button value="s">Petite</mat-radio-button>
   <mat-radio-button value="m">Moyenne</mat-radio-button>
 </mat-radio-group>`,
@@ -212,14 +221,14 @@ export const Disabled = meta.story({
       <div style="display: grid; gap: 24px">
         <div>
           <span style="display: block">Option désactivée</span>
-          <mat-radio-group aria-label="Taille" value="s" style="display: flex; flex-direction: column">
+          <mat-radio-group aria-label="Taille" value="s" class="vertical">
             <mat-radio-button value="s">Petite</mat-radio-button>
             <mat-radio-button value="m" disabled>Moyenne (indisponible)</mat-radio-button>
           </mat-radio-group>
         </div>
         <div>
           <span style="display: block">Groupe désactivé</span>
-          <mat-radio-group aria-label="Taille" value="m" disabled style="display: flex; flex-direction: column">
+          <mat-radio-group aria-label="Taille" value="m" disabled class="vertical">
             <mat-radio-button value="s">Petite</mat-radio-button>
             <mat-radio-button value="m">Moyenne</mat-radio-button>
           </mat-radio-group>
@@ -260,13 +269,13 @@ export const Options = meta.story({
     docs: {
       source: {
         code: `<!-- Désactivé mais focalisable -->
-<mat-radio-group aria-label="Taille focalisable" value="s">
+<mat-radio-group aria-label="Taille focalisable" value="s" class="vertical">
   <mat-radio-button value="s">Petite</mat-radio-button>
   <mat-radio-button value="m" [disabledInteractive]="true" disabled>Moyenne (focalisable)</mat-radio-button>
 </mat-radio-group>
 
 <!-- Sans ondulation -->
-<mat-radio-group aria-label="Taille sans ondulation" value="s">
+<mat-radio-group aria-label="Taille sans ondulation" value="s" class="vertical">
   <mat-radio-button value="s" [disableRipple]="true">Petite</mat-radio-button>
   <mat-radio-button value="m" [disableRipple]="true">Moyenne</mat-radio-button>
 </mat-radio-group>`,
@@ -278,14 +287,14 @@ export const Options = meta.story({
       <div style="display: grid; gap: 24px">
         <div>
           <span style="display: block">Désactivé mais focalisable</span>
-          <mat-radio-group aria-label="Taille focalisable" value="s" style="display: flex; flex-direction: column">
+          <mat-radio-group aria-label="Taille focalisable" value="s" class="vertical">
             <mat-radio-button value="s">Petite</mat-radio-button>
             <mat-radio-button value="m" [disabledInteractive]="true" disabled>Moyenne (focalisable)</mat-radio-button>
           </mat-radio-group>
         </div>
         <div>
           <span style="display: block">Sans ondulation</span>
-          <mat-radio-group aria-label="Taille sans ondulation" value="s" style="display: flex; flex-direction: column">
+          <mat-radio-group aria-label="Taille sans ondulation" value="s" class="vertical">
             <mat-radio-button value="s" [disableRipple]="true">Petite</mat-radio-button>
             <mat-radio-button value="m" [disableRipple]="true">Moyenne</mat-radio-button>
           </mat-radio-group>

@@ -7,6 +7,8 @@
 //   Couleur : `class="secondary | tertiary | error | success | info | warning"` sur `mat-radio-button` ou sur
 //             `mat-radio-group` (les jetons sont des variables CSS : posés sur le groupe, ils s'appliquent à ses boutons).
 //             `primary` est le défaut de Material (aucune classe).
+//   Disposition : `class="vertical"` sur `mat-radio-group` empile les boutons en colonne (classe locale `colonne` de la page,
+//             sans style en ligne) ; elle se combine avec la couleur (`class="secondary vertical"`). Horizontal : aucune classe.
 //   Ce qui se colore : seul le bouton coché (cercle extérieur, point central, ondulation et halo d'état) ; décoché et
 //             désactivé gardent le rendu du thème.
 //
@@ -48,6 +50,12 @@ $roles: (
       mat-radio-group.#{$name} {
         @include -selected($fill);
       }
+    }
+
+    // Boutons en colonne : propriétés standard sur l'élément public, sans classe interne.
+    mat-radio-group.vertical {
+      display: flex;
+      flex-direction: column;
     }
   }
 }
