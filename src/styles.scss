@@ -22,6 +22,7 @@
 @use './styles/material-angular/tabs' as material-tabs;
 @use './styles/material-angular/card' as material-card;
 @use './styles/material-angular/divider' as material-divider;
+@use './styles/material-angular/toolbar' as material-toolbar;
 
 $themes: (
   "azur": (
@@ -111,6 +112,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-tabs.theme();
   @include material-card.theme();
   @include material-divider.theme();
+  @include material-toolbar.theme();
 }
 
 @for $i from 0 through 4 {
