@@ -33,7 +33,7 @@ Analyses de référence à la racine du dépôt (lecture seule) : `TOKENS-MD3.md
 
 ## En une minute
 
-- Angular 22.3, Angular Material et CDK 22.3.0, application **zoneless**, SCSS, Vitest, ESLint (angular-eslint).
+- Angular 22.3, Angular Material et CDK 22.3.4, application **zoneless**, SCSS, Vitest, ESLint (angular-eslint).
 - **Interface uniquement en français.**
 - 38 pages (3 pages Fondations + 35 pages de composants), 7 catégories, lazy loading, générées depuis un registre unique (`src/app/core/catalog/catalog.registry.ts`).
 - Chaque page présente des **specimens** (variantes et états) avec un bouton `</>` qui ouvre le code dans une boîte de dialogue avec bouton « Copier ».
