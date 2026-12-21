@@ -87,7 +87,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
     familles: seul([
       { label: 'Carte', icon: 'crop_landscape', api: 'mat-card', story: 'mise-en-page-carte--playground' },
       { label: 'Séparateur', icon: 'horizontal_rule', api: 'mat-divider', story: 'mise-en-page-séparateur--playground' },
-      { label: 'Liste', icon: 'list', api: 'mat-list' },
+      { label: 'Liste', icon: 'list', api: 'mat-list', story: 'mise-en-page-liste--playground' },
       { label: 'Grille', icon: 'grid_view', api: 'mat-grid-list' },
       { label: 'Panneau extensible', icon: 'expand_circle_down', api: 'mat-expansion-panel' },
       { label: 'Étapes', icon: 'linear_scale', api: 'mat-stepper' },
