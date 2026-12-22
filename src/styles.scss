@@ -39,6 +39,7 @@
 @use './styles/material-angular/datepicker' as material-datepicker;
 @use './styles/material-angular/sidenav' as material-sidenav;
 @use './styles/material-angular/expansion' as material-expansion;
+@use './styles/material-angular/tree' as material-tree;
 
 $themes: (
   "azur": (
@@ -145,6 +146,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-datepicker.theme();
   @include material-sidenav.theme();
   @include material-expansion.theme();
+  @include material-tree.theme();
 }
 
 @for $i from 0 through 4 {

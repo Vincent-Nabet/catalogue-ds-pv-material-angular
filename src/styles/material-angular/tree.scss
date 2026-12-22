@@ -1,0 +1,49 @@
+// Couleurs de l'arbre Angular Material pour le design system.
+// Source de vérité : la page /composants/arbre du catalogue (classe locale `.arbre-colore`) ; classes en anglais.
+// Uniquement des jetons (`mat.tree-overrides`) posés par l'élément public `mat-tree` et une classe du projet : aucun
+// sélecteur sur les classes internes de Material (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="primary | secondary | tertiary | error | success | info | warning"` sur `mat-tree`. Le défaut de
+//             Material est neutre (fond `surface`, texte `on-surface`) : un arbre sans classe garde ce rendu, `primary`
+//             reçoit donc sa classe.
+//   Ce qui se colore : le fond de l'arbre (`container-background-color` = `*-container`) et le texte des nœuds
+//             (`node-text-color` = `on-*-container`). Les boutons de bascule gardent leur couleur d'icône
+//             (`on-surface-variant`, au moins 4,5:1 sur les sept conteneurs, en clair comme en sombre).
+//   Taille, forme, relief : aucune surcharge.
+//
+// Pourquoi un mixin local : il n'y a pas de mixin `tree` dans `_roles.scss`.
+//
+// Portée : thèmes du design system uniquement (styles.scss), comme button.scss ; sous une palette Material (`azur`…),
+// les classes n'ont aucun effet.
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôles de couleur : conteneur, texte sur conteneur. Les quatre premiers viennent du thème Material (--mat-sys-*), les
+// trois derniers des familles du design system (--app-color-*).
+$roles: (
+  primary: (var(--mat-sys-primary-container), var(--mat-sys-on-primary-container)),
+  secondary: (var(--mat-sys-secondary-container), var(--mat-sys-on-secondary-container)),
+  tertiary: (var(--mat-sys-tertiary-container), var(--mat-sys-on-tertiary-container)),
+  error: (var(--mat-sys-error-container), var(--mat-sys-on-error-container)),
+  success: (var(--app-color-success-container), var(--app-color-on-success-container)),
+  info: (var(--app-color-info-container), var(--app-color-on-info-container)),
+  warning: (var(--app-color-warning-container), var(--app-color-on-warning-container)),
+);
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les arbres hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      mat-tree.#{$name} {
+        @include mat.tree-overrides(
+          (
+            container-background-color: list.nth($colors, 1),
+            node-text-color: list.nth($colors, 2),
+          )
+        );
+      }
+    }
+  }
+}
