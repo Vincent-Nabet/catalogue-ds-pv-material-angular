@@ -77,7 +77,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
     familles: seul([
       { label: 'Barre d’outils', icon: 'web_asset', api: 'mat-toolbar', story: 'navigation-barre-d-outils--playground' },
       { label: 'Menu latéral', icon: 'left_panel_open', api: 'mat-sidenav' },
-      { label: 'Menu', icon: 'menu_open', api: 'mat-menu' },
+      { label: 'Menu', icon: 'menu_open', api: 'mat-menu', story: 'navigation-menu--playground' },
       { label: 'Onglets', icon: 'tab', api: 'mat-tab-group', story: 'navigation-onglets--playground' },
     ]),
   },

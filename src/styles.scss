@@ -32,6 +32,7 @@
 @use './styles/material-angular/tooltip' as material-tooltip;
 @use './styles/material-angular/dialog' as material-dialog;
 @use './styles/material-angular/bottom-sheet' as material-bottom-sheet;
+@use './styles/material-angular/menu' as material-menu;
 
 $themes: (
   "azur": (
@@ -131,6 +132,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-tooltip.theme();
   @include material-dialog.theme();
   @include material-bottom-sheet.theme();
+  @include material-menu.theme();
 }
 
 @for $i from 0 through 4 {
