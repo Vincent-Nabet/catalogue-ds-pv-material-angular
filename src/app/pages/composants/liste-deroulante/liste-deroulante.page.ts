@@ -91,7 +91,7 @@ const SNIPPETS = {
 </mat-form-field>`,
   largeurAuto: `<mat-form-field>
   <mat-label>Fruit</mat-label>
-  <mat-select panelWidth="auto">
+  <mat-select [panelWidth]="null">
     <mat-option value="pomme">Pomme golden bien mûre</mat-option>
     <mat-option value="poire">Poire</mat-option>
   </mat-select>
@@ -334,10 +334,10 @@ const SNIPPETS = {
           </mat-select>
         </mat-form-field>
       </app-specimen>
-      <app-specimen label="Panneau à largeur du contenu" api='panelWidth="auto"' [snippet]="snippets.largeurAuto">
+      <app-specimen label="Panneau à largeur du contenu" api='[panelWidth]="null"' [snippet]="snippets.largeurAuto">
         <mat-form-field>
           <mat-label>Fruit</mat-label>
-          <mat-select panelWidth="auto">
+          <mat-select [panelWidth]="null">
             <mat-option value="pomme">Pomme golden bien mûre</mat-option>
             <mat-option value="poire">Poire</mat-option>
           </mat-select>
