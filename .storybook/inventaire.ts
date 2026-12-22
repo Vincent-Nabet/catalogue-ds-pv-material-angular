@@ -99,7 +99,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
     icon: 'web_asset',
     familles: seul([
       { label: 'Boîte de dialogue', icon: 'chat_bubble', api: 'MatDialog', story: 'popups-et-modales-boîte-de-dialogue--playground' },
-      { label: 'Feuille du bas', icon: 'call_to_action', api: 'MatBottomSheet' },
+      { label: 'Feuille du bas', icon: 'call_to_action', api: 'MatBottomSheet', story: 'popups-et-modales-feuille-du-bas--playground' },
       { label: 'Snackbar', icon: 'notifications', api: 'MatSnackBar', story: 'popups-et-modales-snackbar--playground' },
       { label: 'Infobulle', icon: 'info', api: 'matTooltip', story: 'popups-et-modales-infobulle--playground' },
     ]),

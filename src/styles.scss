@@ -31,6 +31,7 @@
 @use './styles/material-angular/snack-bar' as material-snack-bar;
 @use './styles/material-angular/tooltip' as material-tooltip;
 @use './styles/material-angular/dialog' as material-dialog;
+@use './styles/material-angular/bottom-sheet' as material-bottom-sheet;
 
 $themes: (
   "azur": (
@@ -129,6 +130,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-snack-bar.theme();
   @include material-tooltip.theme();
   @include material-dialog.theme();
+  @include material-bottom-sheet.theme();
 }
 
 @for $i from 0 through 4 {
