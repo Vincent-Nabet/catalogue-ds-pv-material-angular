@@ -60,7 +60,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
     icon: 'edit_note',
     familles: seul([
       { label: 'Champ de saisie', icon: 'input', api: 'matInput · mat-form-field', story: 'formulaires-champ-de-saisie--playground' },
-      { label: 'Autocomplétion', icon: 'manage_search', api: 'mat-autocomplete' },
+      { label: 'Autocomplétion', icon: 'manage_search', api: 'mat-autocomplete', story: 'formulaires-autocomplétion--playground' },
       { label: 'Liste déroulante', icon: 'arrow_drop_down_circle', api: 'mat-select' },
       { label: 'Case à cocher', icon: 'check_box', api: 'mat-checkbox', story: 'formulaires-case-à-cocher--playground' },
       { label: 'Bouton radio', icon: 'radio_button_checked', api: 'mat-radio-group', story: 'formulaires-bouton-radio--playground' },

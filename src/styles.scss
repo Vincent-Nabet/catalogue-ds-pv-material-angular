@@ -33,6 +33,8 @@
 @use './styles/material-angular/dialog' as material-dialog;
 @use './styles/material-angular/bottom-sheet' as material-bottom-sheet;
 @use './styles/material-angular/menu' as material-menu;
+@use './styles/material-angular/option' as material-option;
+@use './styles/material-angular/autocomplete' as material-autocomplete;
 
 $themes: (
   "azur": (
@@ -133,6 +135,8 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-dialog.theme();
   @include material-bottom-sheet.theme();
   @include material-menu.theme();
+  @include material-option.theme();
+  @include material-autocomplete.theme();
 }
 
 @for $i from 0 through 4 {

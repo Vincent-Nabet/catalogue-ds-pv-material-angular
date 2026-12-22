@@ -1,0 +1,58 @@
+// Couleurs des options d'un panneau de liste (`mat-option`) pour le design system, communes à la liste déroulante (#51)
+// et à l'autocomplétion (#50). Le fond du panneau est posé par `select.scss` et `autocomplete.scss`.
+// Source de vérité : la page /composants/liste-deroulante, exemple « Panneau et options secondaires ».
+// Uniquement des jetons (`mat.option-overrides`), posés sur le panneau (rôle ARIA public `listbox` d'un `div`, ce qui
+// écarte `mat-selection-list` et `mat-chip-listbox`) et une classe du projet :
+// `class="secondary"` sur `mat-autocomplete`, `panelClass="secondary"` sur `mat-select`.
+//   Texte, survol et focus : `on-<rôle>-container` ; option sélectionnée : `<rôle>` et `on-<rôle>`.
+// Portée : thèmes du design system uniquement (styles.scss).
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôles : texte sur conteneur, couleur pleine, texte sur couleur pleine.
+$roles: ();
+@each $name in primary, secondary, tertiary, error {
+  $roles: list.append(
+    $roles,
+    ($name, var(--mat-sys-on-#{$name}-container), var(--mat-sys-#{$name}), var(--mat-sys-on-#{$name})),
+    comma
+  );
+}
+@each $name in success, info, warning {
+  $roles: list.append(
+    $roles,
+    ($name, var(--app-color-on-#{$name}-container), var(--app-color-#{$name}), var(--app-color-on-#{$name})),
+    comma
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss).
+@mixin theme() {
+  @layer material-angular {
+    @each $name, $text, $color, $on-color in $roles {
+      div[role='listbox'].#{$name} {
+        @include mat.option-overrides(
+          (
+            label-text-color: $text,
+            hover-state-layer-color: color-mix(in srgb, #{$text} calc(var(--mat-sys-hover-state-layer-opacity) * 100%), transparent),
+            focus-state-layer-color: color-mix(in srgb, #{$text} calc(var(--mat-sys-focus-state-layer-opacity) * 100%), transparent),
+            selected-state-layer-color: $color,
+            selected-state-label-text-color: $on-color,
+          )
+        );
+      }
+      // Choix simple : à l'ouverture, l'option choisie est aussi l'option active, et Material remplace alors son fond
+      // plein par le calque de focus en gardant la coche en `on-<rôle>` (invisible sur un fond pâle). Ses calques de
+      // survol et de focus reprennent donc la couleur pleine, et son texte `on-<rôle>`.
+      div[role='listbox'].#{$name}:not([aria-multiselectable='true']) mat-option[aria-selected='true'] {
+        @include mat.option-overrides(
+          (
+            label-text-color: $on-color,
+            hover-state-layer-color: $color,
+            focus-state-layer-color: $color,
+          )
+        );
+      }
+    }
+  }
+}
