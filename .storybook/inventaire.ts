@@ -101,7 +101,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
       { label: 'Boîte de dialogue', icon: 'chat_bubble', api: 'MatDialog' },
       { label: 'Feuille du bas', icon: 'call_to_action', api: 'MatBottomSheet' },
       { label: 'Snackbar', icon: 'notifications', api: 'MatSnackBar', story: 'popups-et-modales-snackbar--playground' },
-      { label: 'Infobulle', icon: 'info', api: 'matTooltip' },
+      { label: 'Infobulle', icon: 'info', api: 'matTooltip', story: 'popups-et-modales-infobulle--playground' },
     ]),
   },
   {

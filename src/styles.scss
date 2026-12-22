@@ -29,6 +29,7 @@
 @use './styles/material-angular/sort' as material-sort;
 @use './styles/material-angular/ripple' as material-ripple;
 @use './styles/material-angular/snack-bar' as material-snack-bar;
+@use './styles/material-angular/tooltip' as material-tooltip;
 
 $themes: (
   "azur": (
@@ -125,6 +126,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-sort.theme();
   @include material-ripple.theme();
   @include material-snack-bar.theme();
+  @include material-tooltip.theme();
 }
 
 @for $i from 0 through 4 {
