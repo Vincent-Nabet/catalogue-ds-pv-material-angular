@@ -1,0 +1,57 @@
+// Couleurs du sélecteur de date Angular Material pour le design system.
+// Source de vérité : la page /composants/selecteur-date du catalogue (classes locales `perso-calendrier-*`, mixin
+// `roles.datepicker()` de _roles.scss) ; classes en anglais. Uniquement des jetons (`mat.datepicker-overrides`) posés par
+// l'élément public `mat-calendar` et une classe du projet : aucun sélecteur sur les classes internes de Material
+// (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="secondary | tertiary | error | success | info | warning"` sur un `mat-calendar` posé dans la page ;
+//             `panelClass="secondary"` sur `mat-datepicker` ou `mat-date-range-picker` pour le calendrier d'un champ
+//             (Material pose la classe sur le `mat-calendar` de la surcouche). `primary` est le défaut de Material (aucune classe).
+//   Ce qui se colore : la date sélectionnée (fond et texte), les jours de la plage, le contour du jour courant et celui de
+//             l'aperçu de plage. Le champ, le bouton d'ouverture, la navigation et le conteneur gardent le rendu du thème.
+//
+// Mêmes jetons que `roles.datepicker()`, qui ne couvre que `secondary`, `tertiary`, `error` et `custom` (il lit
+// `--mat-sys-*`) : les rôles `success`, `info` et `warning` lisent `--app-color-*`, d'où ce mixin local sur la table `$roles`.
+// Un jeton de plus : le liseré du jour courant quand il est sélectionné (primary par défaut, comme le fond ; sans lui,
+// un liseré primary resterait visible sur le fond coloré).
+//
+// La surcouche est hors du champ : la règle doit rester globale (styles.scss).
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôle de couleur : fond de la date sélectionnée, texte sur ce fond, fond des jours de la plage. Les trois premiers
+// viennent du thème Material (--mat-sys-*), les trois derniers des familles du design system (--app-color-*).
+$roles: (
+  secondary: (var(--mat-sys-secondary), var(--mat-sys-on-secondary), var(--mat-sys-secondary-container)),
+  tertiary: (var(--mat-sys-tertiary), var(--mat-sys-on-tertiary), var(--mat-sys-tertiary-container)),
+  error: (var(--mat-sys-error), var(--mat-sys-on-error), var(--mat-sys-error-container)),
+  success: (var(--app-color-success), var(--app-color-on-success), var(--app-color-success-container)),
+  info: (var(--app-color-info), var(--app-color-on-info), var(--app-color-info-container)),
+  warning: (var(--app-color-warning), var(--app-color-on-warning), var(--app-color-warning-container)),
+);
+
+@mixin -colors($fill, $on-fill, $container) {
+  @include mat.datepicker-overrides(
+    (
+      calendar-date-selected-state-background-color: $fill,
+      calendar-date-selected-state-text-color: $on-fill,
+      calendar-date-in-range-state-background-color: $container,
+      calendar-date-today-outline-color: $fill,
+      calendar-date-today-selected-state-outline-color: $fill,
+      calendar-date-preview-state-outline-color: $fill,
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les calendriers hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      mat-calendar.#{$name} {
+        @include -colors(list.nth($colors, 1), list.nth($colors, 2), list.nth($colors, 3));
+      }
+    }
+  }
+}

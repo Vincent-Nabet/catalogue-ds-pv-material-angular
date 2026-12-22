@@ -66,7 +66,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
       { label: 'Bouton radio', icon: 'radio_button_checked', api: 'mat-radio-group', story: 'formulaires-bouton-radio--playground' },
       { label: 'Interrupteur', icon: 'toggle_off', api: 'mat-slide-toggle', story: 'formulaires-interrupteur--playground' },
       { label: 'Curseur', icon: 'tune', api: 'mat-slider', story: 'formulaires-curseur--playground' },
-      { label: 'Sélecteur de date', icon: 'calendar_month', api: 'mat-datepicker' },
+      { label: 'Sélecteur de date', icon: 'calendar_month', api: 'mat-datepicker', story: 'formulaires-sélecteur-de-date--playground' },
       { label: 'Sélecteur d’heure', icon: 'schedule', api: 'mat-timepicker' },
       { label: 'Chips', icon: 'label', api: 'mat-chip-set', story: 'formulaires-chips--playground' },
     ]),

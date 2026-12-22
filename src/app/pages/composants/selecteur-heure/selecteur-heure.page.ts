@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatTimepicker, MatTimepickerInput, MatTimepickerToggle } from '@angular/material/timepicker';
+import { DATES_FR } from '../../../core/i18n/dates-fr';
 import { injectColorFamilies } from '../../../core/tokens/color-families';
 import { ColorFamilyScope } from '../../../shared/color-family-scope/color-family-scope';
 import { OverlayFamily } from '../../../shared/color-family-scope/overlay-family';
@@ -138,6 +139,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
     SpecimenSection,
     ColorFamilyScope,
   ],
+  providers: [DATES_FR],
   template: `
     <h1>Sélecteur d’heure</h1>
     <app-composant-ref />

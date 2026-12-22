@@ -36,6 +36,7 @@
 @use './styles/material-angular/option' as material-option;
 @use './styles/material-angular/select' as material-select;
 @use './styles/material-angular/autocomplete' as material-autocomplete;
+@use './styles/material-angular/datepicker' as material-datepicker;
 
 $themes: (
   "azur": (
@@ -139,6 +140,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-option.theme();
   @include material-select.theme();
   @include material-autocomplete.theme();
+  @include material-datepicker.theme();
 }
 
 @for $i from 0 through 4 {

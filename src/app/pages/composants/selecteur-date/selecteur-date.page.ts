@@ -12,6 +12,7 @@ import {
 } from '@angular/material/datepicker';
 import { MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { DATES_FR } from '../../../core/i18n/dates-fr';
 import { DatepickerIntlFr } from '../../../core/i18n/intl-fr';
 import { injectColorFamilies } from '../../../core/tokens/color-families';
 import { ColorFamilyScope } from '../../../shared/color-family-scope/color-family-scope';
@@ -174,12 +175,12 @@ function customSnippet(id: string): string {
     SpecimenSection,
     ColorFamilyScope,
   ],
-  providers: [{ provide: MatDatepickerIntl, useClass: DatepickerIntlFr }],
+  providers: [DATES_FR, { provide: MatDatepickerIntl, useClass: DatepickerIntlFr }],
   template: `
     <h1>Sélecteur de date</h1>
     <app-composant-ref />
 
-    <app-specimen-section minWidth="360px" title="Champs" description="Locale française (fr-FR), via l’adaptateur de date natif.">
+    <app-specimen-section minWidth="360px" title="Champs" description="Locale française (fr-FR), via l’adaptateur date-fns.">
       <app-specimen label="Date" api="matDatepicker" [snippet]="snippets.simple">
         <mat-form-field>
           <mat-label>Date</mat-label>
