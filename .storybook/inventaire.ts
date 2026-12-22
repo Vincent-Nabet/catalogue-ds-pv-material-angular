@@ -89,7 +89,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
       { label: 'Séparateur', icon: 'horizontal_rule', api: 'mat-divider', story: 'mise-en-page-séparateur--playground' },
       { label: 'Liste', icon: 'list', api: 'mat-list', story: 'mise-en-page-liste--playground' },
       { label: 'Grille', icon: 'grid_view', api: 'mat-grid-list', story: 'mise-en-page-grille--playground' },
-      { label: 'Panneau extensible', icon: 'expand_circle_down', api: 'mat-expansion-panel' },
+      { label: 'Panneau extensible', icon: 'expand_circle_down', api: 'mat-expansion-panel', story: 'mise-en-page-panneau-extensible--playground' },
       { label: 'Étapes', icon: 'linear_scale', api: 'mat-stepper', story: 'mise-en-page-étapes--playground' },
       { label: 'Arbre', icon: 'account_tree', api: 'mat-tree' },
     ]),
