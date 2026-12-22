@@ -50,7 +50,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
           { label: 'Icône', icon: 'emoji_symbols', api: 'mat-icon', story: 'boutons-et-indicateurs-icône--playground' },
           { label: 'Barre de progression', icon: 'linear_scale', api: 'mat-progress-bar', story: 'boutons-et-indicateurs-barre-de-progression--playground' },
           { label: 'Indicateur circulaire', icon: 'progress_activity', api: 'mat-progress-spinner', story: 'boutons-et-indicateurs-indicateur-circulaire--playground' },
-          { label: 'Ripple', icon: 'touch_app', api: 'matRipple' },
+          { label: 'Ripple', icon: 'touch_app', api: 'matRipple', story: 'boutons-et-indicateurs-ripple--playground' },
         ],
       },
     ],

@@ -27,6 +27,7 @@
 @use './styles/material-angular/stepper' as material-stepper;
 @use './styles/material-angular/table' as material-table;
 @use './styles/material-angular/sort' as material-sort;
+@use './styles/material-angular/ripple' as material-ripple;
 
 $themes: (
   "azur": (
@@ -121,6 +122,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-stepper.theme();
   @include material-table.theme();
   @include material-sort.theme();
+  @include material-ripple.theme();
 }
 
 @for $i from 0 through 4 {
