@@ -110,7 +110,7 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
     familles: seul([
       { label: 'Tableau', icon: 'table_chart', api: 'mat-table', story: 'données-tableau--playground' },
       { label: 'Tri', icon: 'sort', api: 'matSort', story: 'données-tri--playground' },
-      { label: 'Pagination', icon: 'last_page', api: 'mat-paginator' },
+      { label: 'Pagination', icon: 'last_page', api: 'mat-paginator', story: 'données-pagination--playground' },
     ]),
   },
 ];
