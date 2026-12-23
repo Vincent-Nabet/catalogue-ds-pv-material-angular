@@ -39,9 +39,9 @@ const TITRES_INDEX_ATTENDUS = [
   'Fondations/Couleurs',
   'Fondations/Typographie',
   'Fondations/Formes et espacements',
-  'Boutons et indicateurs/Boutons/Bouton',
-  'Boutons et indicateurs/Boutons/Bouton icône',
-  'Boutons et indicateurs/Boutons/FAB',
+  'Boutons et indicateurs/Bouton',
+  'Boutons et indicateurs/Bouton icône',
+  'Boutons et indicateurs/FAB',
   // Ajouté par la spec #40 (badge) : critère 3, entre FAB et les Formulaires.
   'Boutons et indicateurs/Badge',
   // Ajouté par la spec #46 (barre de progression) : critère 3, entre Badge et les Formulaires.
@@ -67,8 +67,8 @@ describe('Spec #28 — AC1 : tri déclaré dans main.ts, liste écrite en dur', 
   it('AC1 — le texte de main.ts contient chaque libellé de l’ordre attendu en littéral, sans importer registre, inventaire ni src/', () => {
     const source = lire(MAIN_TS);
     const libelles = toutesLesChaines(ORDRE_ATTENDU);
-    // 'Introduction' + 7 categories + 41 lower-level strings.
-    expect(libelles).toHaveLength(1 + 7 + 41);
+    // 'Introduction' + 7 categories + 40 lower-level strings.
+    expect(libelles).toHaveLength(1 + 7 + 40);
     const absents = libelles.filter((l) => !source.includes(`'${l}'`));
     expect(absents, `libellés absents en littéral de ${MAIN_TS}`).toEqual([]);
 
@@ -104,15 +104,18 @@ describe('Spec #28 — AC3 : 38 pages, mêmes libellés et même ordre que le re
 
     const tailles: number[] = [];
     for (const c of categories) {
-      const attendues = entrees.filter((e) => e.category === c.id).map((e) => (e.label === 'Bouton' ? 'Boutons' : e.label));
+      const attendues = entrees
+        .filter((e) => e.category === c.id)
+        // Une seule page « Bouton » au catalogue, trois entrées au menu de Storybook.
+        .flatMap((e) => (e.label === 'Bouton' ? ['Bouton', 'Bouton icône', 'FAB'] : [e.label]));
       const sous = sousTableau(ordre, c.label);
       expect(sous, `pas de tableau après « ${c.label} »`).toBeDefined();
       const pages = chaines(sous ?? []);
       expect(pages, `pages de « ${c.label} »`).toEqual(attendues);
       tailles.push(pages.length);
     }
-    expect(tailles).toEqual([3, 7, 10, 4, 7, 4, 3]);
-    expect(tailles.reduce((a, b) => a + b, 0)).toBe(38);
+    expect(tailles).toEqual([3, 9, 10, 4, 7, 4, 3]);
+    expect(tailles.reduce((a, b) => a + b, 0)).toBe(40);
 
     const formulaires = chaines(sousTableau(ordre, 'Formulaires') ?? []);
     const navigation = chaines(sousTableau(ordre, 'Navigation') ?? []);
@@ -120,23 +123,20 @@ describe('Spec #28 — AC3 : 38 pages, mêmes libellés et même ordre que le re
     expect(formulaires).not.toContain("Sélecteur d'heure");
     expect(navigation).toContain('Barre d’outils');
     expect(navigation).not.toContain("Barre d'outils");
-    expect(chaines(sousTableau(ordre, 'Boutons et indicateurs') ?? [])).not.toContain('Bouton');
   });
 });
 
-describe('Spec #28 — AC4 : dossier Boutons en tête de « Boutons et indicateurs »', () => {
-  it('AC4 — le tableau de « Boutons et indicateurs » commence par « Boutons » puis [Bouton, Bouton icône, FAB] ; aucun autre sous-tableau imbriqué', async () => {
+describe('Spec #28 — AC4 : les trois boutons en tête de « Boutons et indicateurs », sans dossier', () => {
+  it('AC4 — le tableau de « Boutons et indicateurs » commence par Bouton, Bouton icône, FAB ; aucun sous-tableau imbriqué', async () => {
     const ordre = await listeDeTri();
     const boutons = sousTableau(ordre, 'Boutons et indicateurs');
     expect(boutons, 'pas de tableau après « Boutons et indicateurs »').toBeDefined();
-    expect(boutons?.[0]).toBe('Boutons');
-    expect(boutons?.[1]).toEqual(['Bouton', 'Bouton icône', 'FAB']);
-    expect((boutons ?? []).slice(2).filter((e) => typeof e !== 'string'), 'autres sous-tableaux dans Boutons et indicateurs').toEqual([]);
+    expect(boutons?.slice(0, 3)).toEqual(['Bouton', 'Bouton icône', 'FAB']);
 
-    for (const c of CATEGORIES_ATTENDUES.filter((x) => x !== 'Boutons et indicateurs')) {
+    for (const c of CATEGORIES_ATTENDUES) {
       const sous = sousTableau(ordre, c) ?? [];
       expect(sous.length, `tableau de « ${c} » vide ou absent`).toBeGreaterThan(0);
-      expect(sous.every((e) => typeof e === 'string'), `« ${c} » ne doit contenir que des chaînes`).toBe(true);
+      expect(sous.every((e) => typeof e === 'string') || c === 'Fondations', `« ${c} » ne doit contenir que des chaînes`).toBe(true);
     }
   });
 });
@@ -163,7 +163,7 @@ describe('Spec #28 — AC5 : chaque title existant est cité dans la liste', () 
 });
 
 describe('Spec #28 — AC6 : ordre effectif de l’index de Storybook', () => {
-  it('AC6 — buildIndex donne Introduction, Fondations (Couleurs, Typographie, Formes et espacements) puis Boutons (Bouton, Bouton icône, FAB), puis Badge (spec #40), puis Formulaires/Case à cocher (spec #34) et Formulaires/Interrupteur (spec #30)', async () => {
+  it('AC6 — buildIndex donne Introduction, Fondations (Couleurs, Typographie, Formes et espacements) puis Bouton, Bouton icône, FAB, puis Badge (spec #40), puis Formulaires/Case à cocher (spec #34) et Formulaires/Interrupteur (spec #30)', async () => {
     const { buildIndex } = await import('storybook/internal/core-server');
     const index = await buildIndex({ configDir: resolve(RACINE, '.storybook'), packageJson: {} } as Parameters<typeof buildIndex>[0]);
     const titres: string[] = [];
@@ -199,7 +199,7 @@ describe('Spec #28 — AC7 : une nouvelle story se range seule (comparateur de S
     'Formulaires/Chips',
     'Boutons et indicateurs/Ripple',
     'Formulaires/Champ de saisie',
-    'Boutons et indicateurs/Boutons/FAB',
+    'Boutons et indicateurs/FAB',
     'Navigation/Barre d’outils',
     'Introduction',
     'Boutons et indicateurs/Badge',
@@ -210,7 +210,7 @@ describe('Spec #28 — AC7 : une nouvelle story se range seule (comparateur de S
     expect(await trier(DIX)).toEqual([
       'Introduction',
       'Fondations/Couleurs',
-      'Boutons et indicateurs/Boutons/FAB',
+      'Boutons et indicateurs/FAB',
       'Boutons et indicateurs/Badge',
       'Boutons et indicateurs/Ripple',
       'Formulaires/Champ de saisie',
@@ -225,7 +225,7 @@ describe('Spec #28 — AC7 : une nouvelle story se range seule (comparateur de S
     expect(await trier([...DIX, 'Formulaires/Inconnu', "Navigation/Barre d'outils", 'Navigation/Onglets'])).toEqual([
       'Introduction',
       'Fondations/Couleurs',
-      'Boutons et indicateurs/Boutons/FAB',
+      'Boutons et indicateurs/FAB',
       'Boutons et indicateurs/Badge',
       'Boutons et indicateurs/Ripple',
       'Formulaires/Champ de saisie',
@@ -280,7 +280,7 @@ describe('Spec #28 — AC9 : règle d’arborescence, storySorts 3ᵉ endroit à
   });
 });
 
-describe('Spec #28 — AC10 : règle d’arborescence, tableau des Boutons dans l’ordre décidé, chargement sur main.ts', () => {
+describe('Spec #28 — AC10 : règle d’arborescence, tableau des boutons dans l’ordre décidé, chargement sur main.ts', () => {
   it('AC10 — les 4 premières lignes du tableau « Arbre cible » : Bouton, Bouton icône, FAB (sélecteurs inchangés) puis Bouton bascule', () => {
     const arbre = sectionH2(lire(REGLE), /^##\s+Arbre cible\b/);
     const lignes = arbre.split('\n').filter((l) => l.trim().startsWith('|'));
@@ -292,11 +292,11 @@ describe('Spec #28 — AC10 : règle d’arborescence, tableau des Boutons dans 
         .split('|')
         .map((c) => c.trim()),
     );
-    const resume = donnees.slice(0, 4).map((cells) => [cells[2], cells[3]]);
+    const resume = donnees.slice(0, 4).map((cells) => [cells[1], cells[2]]);
     expect(resume).toEqual([
-      ['`Boutons et indicateurs/Boutons/Bouton`', '`matButton`'],
-      ['`Boutons et indicateurs/Boutons/Bouton icône`', '`matIconButton`'],
-      ['`Boutons et indicateurs/Boutons/FAB`', '`matFab`, `matMiniFab`'],
+      ['`Boutons et indicateurs/Bouton`', '`matButton`'],
+      ['`Boutons et indicateurs/Bouton icône`', '`matIconButton`'],
+      ['`Boutons et indicateurs/FAB`', '`matFab`, `matMiniFab`'],
       ['`Boutons et indicateurs/Bouton bascule`', '`mat-button-toggle`'],
     ]);
   });

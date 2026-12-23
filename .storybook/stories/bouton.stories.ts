@@ -9,7 +9,7 @@ import preview from '../preview';
  * tailles `small`, `large` (medium = défaut), sur les 5 styles de `matButton`.
  */
 const meta = preview.meta({
-  title: 'Boutons et indicateurs/Boutons/Bouton',
+  title: 'Boutons et indicateurs/Bouton',
   component: MatButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatButton, MatIcon] })],

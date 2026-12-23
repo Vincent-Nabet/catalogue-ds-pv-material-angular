@@ -33,27 +33,17 @@ export const INVENTAIRE: readonly InventaireCategorie[] = [
   {
     label: 'Boutons et indicateurs',
     icon: 'smart_button',
-    familles: [
-      {
-        label: 'Boutons',
-        composants: [
-          { label: 'Bouton', icon: 'smart_button', api: 'matButton', story: 'boutons-et-indicateurs-boutons-bouton--playground' },
-          { label: 'FAB', icon: 'add_circle', api: 'matFab · matMiniFab', story: 'boutons-et-indicateurs-boutons-fab--playground' },
-          { label: 'Bouton icône', icon: 'favorite', api: 'matIconButton', story: 'boutons-et-indicateurs-boutons-bouton-icône--playground' },
-        ],
-      },
-      {
-        label: '',
-        composants: [
-          { label: 'Bouton bascule', icon: 'toggle_on', api: 'mat-button-toggle', story: 'boutons-et-indicateurs-bouton-bascule--playground' },
-          { label: 'Badge', icon: 'notification_important', api: 'matBadge', story: 'boutons-et-indicateurs-badge--playground' },
-          { label: 'Icône', icon: 'emoji_symbols', api: 'mat-icon', story: 'boutons-et-indicateurs-icône--playground' },
-          { label: 'Barre de progression', icon: 'linear_scale', api: 'mat-progress-bar', story: 'boutons-et-indicateurs-barre-de-progression--playground' },
-          { label: 'Indicateur circulaire', icon: 'progress_activity', api: 'mat-progress-spinner', story: 'boutons-et-indicateurs-indicateur-circulaire--playground' },
-          { label: 'Ripple', icon: 'touch_app', api: 'matRipple', story: 'boutons-et-indicateurs-ripple--playground' },
-        ],
-      },
-    ],
+    familles: seul([
+      { label: 'Bouton', icon: 'smart_button', api: 'matButton', story: 'boutons-et-indicateurs-bouton--playground' },
+      { label: 'Bouton icône', icon: 'favorite', api: 'matIconButton', story: 'boutons-et-indicateurs-bouton-icône--playground' },
+      { label: 'FAB', icon: 'add_circle', api: 'matFab · matMiniFab', story: 'boutons-et-indicateurs-fab--playground' },
+      { label: 'Bouton bascule', icon: 'toggle_on', api: 'mat-button-toggle', story: 'boutons-et-indicateurs-bouton-bascule--playground' },
+      { label: 'Badge', icon: 'notification_important', api: 'matBadge', story: 'boutons-et-indicateurs-badge--playground' },
+      { label: 'Icône', icon: 'emoji_symbols', api: 'mat-icon', story: 'boutons-et-indicateurs-icône--playground' },
+      { label: 'Barre de progression', icon: 'linear_scale', api: 'mat-progress-bar', story: 'boutons-et-indicateurs-barre-de-progression--playground' },
+      { label: 'Indicateur circulaire', icon: 'progress_activity', api: 'mat-progress-spinner', story: 'boutons-et-indicateurs-indicateur-circulaire--playground' },
+      { label: 'Ripple', icon: 'touch_app', api: 'matRipple', story: 'boutons-et-indicateurs-ripple--playground' },
+    ]),
   },
   {
     label: 'Formulaires',
