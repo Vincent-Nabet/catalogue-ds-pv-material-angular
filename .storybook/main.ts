@@ -34,8 +34,9 @@ export default defineMain({
         ['Couleurs', 'Typographie', 'Formes et espacements'],
         'Boutons et indicateurs',
         [
-          'Boutons',
-          ['Bouton', 'Bouton icône', 'FAB'],
+          'Bouton',
+          'Bouton icône',
+          'FAB',
           'Bouton bascule',
           'Badge',
           'Icône',

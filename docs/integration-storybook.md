@@ -101,7 +101,7 @@ Ne pas modifier la page du catalogue (`src/app/pages/composants/<id>/`) : ses cl
 
 Écriture de référence : `.storybook/stories/barre-progression.stories.ts` (CSF Next de Storybook 11 : `import preview from '../preview'`, `preview.meta({...})`, `meta.story({...})`).
 
-- **Titre obligatoire** `<catégorie>/<composant>` : libellé exact du registre (`src/app/core/catalog/catalog.registry.ts`), avec accents et apostrophe typographique `’`. Une seule famille existe : « Boutons ». Règle : `.claude/rules/storybook-arborescence.md`.
+- **Titre obligatoire** `<catégorie>/<composant>` : libellé exact du registre (`src/app/core/catalog/catalog.registry.ts`), avec accents et apostrophe typographique `’`. Aucun dossier intermédiaire. Règle : `.claude/rules/storybook-arborescence.md`.
 - **Meta** : `component` (la classe Material, même pour un composant sans classe d'hôte), `tags: ['autodocs', 'non-compare-figma']`, `decorators: [moduleMetadata({ imports: [...] })]`, `parameters: { layout: 'centered', controls: { include: [...] } }`, avec `include` **aligné sur les `argTypes` du Playground**.
 - **Playground** : les contrôles sont les entrées publiques que la page utilise. `docs.source.transform` et `render` appellent **la même fonction** qui construit le HTML. Un contrôle qui porte le nom d'une entrée Material (`color`, `mode`, `value`…) a `table: { category: '' }`.
 - **Stories** : une par section de la page du catalogue (`Modes`, `Sizes`, `States`…), dans l'ordre de la page, `Colors` selon l'issue.

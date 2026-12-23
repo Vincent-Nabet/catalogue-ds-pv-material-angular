@@ -10,7 +10,7 @@ import preview from '../preview';
  * Un bouton icône n'a pas de libellé visible : `aria-label` est obligatoire.
  */
 const meta = preview.meta({
-  title: 'Boutons et indicateurs/Boutons/Bouton icône',
+  title: 'Boutons et indicateurs/Bouton icône',
   component: MatIconButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatIconButton, MatIcon] })],

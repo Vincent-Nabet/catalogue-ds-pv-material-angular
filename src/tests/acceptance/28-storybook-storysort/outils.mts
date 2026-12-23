@@ -18,8 +18,7 @@ export const ORDRE_ATTENDU: readonly unknown[] = [
   ['Couleurs', 'Typographie', 'Formes et espacements'],
   'Boutons et indicateurs',
   [
-    'Boutons',
-    ['Bouton', 'Bouton icône', 'FAB'],
+    'Bouton', 'Bouton icône', 'FAB',
     'Bouton bascule', 'Badge', 'Icône', 'Barre de progression', 'Indicateur circulaire', 'Ripple',
   ],
   'Formulaires',

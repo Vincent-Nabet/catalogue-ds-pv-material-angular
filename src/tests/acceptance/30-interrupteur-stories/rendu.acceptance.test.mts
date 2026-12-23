@@ -573,9 +573,9 @@ describe.skipIf(!avecChrome)(`Spec #30 — AC16 : carte « Interrupteur » de l�
 describe.skipIf(!avecChrome)(`Spec #30 — outils : preview joignable${avecChrome ? '' : ` — ${RAISON_SANS_CHROME}`}`, () => {
   it('la preview de Storybook émet des événements pour une story existante (contrôle des outils de test)', async () => {
     if (!navigateur || !serveur) throw new Error('navigateur non démarré');
-    const { page } = await ouvrirStory(navigateur, serveur.url, 'boutons-et-indicateurs-boutons-bouton--playground');
+    const { page } = await ouvrirStory(navigateur, serveur.url, 'boutons-et-indicateurs-bouton--playground');
     pages.push(page);
-    const evts = await attendreFin(page, 'boutons-et-indicateurs-boutons-bouton--playground');
+    const evts = await attendreFin(page, 'boutons-et-indicateurs-bouton--playground');
     expect(evts.some((e) => e.type === 'storyFinished')).toBe(true);
     expect((await evenements(page)).length).toBeGreaterThan(0);
   });

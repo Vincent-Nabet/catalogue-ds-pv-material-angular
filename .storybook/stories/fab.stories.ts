@@ -9,7 +9,7 @@ import preview from '../preview';
  * pour `matFab`, `matFab extended` et `matMiniFab`.
  */
 const meta = preview.meta({
-  title: 'Boutons et indicateurs/Boutons/FAB',
+  title: 'Boutons et indicateurs/FAB',
   component: MatFabButton,
   tags: ['autodocs'],
   decorators: [moduleMetadata({ imports: [MatFabButton, MatMiniFabButton, MatIcon] })],
