@@ -1,0 +1,49 @@
+// Couleurs du menu latéral Angular Material pour le design system.
+// Source de vérité : la page /composants/menu-lateral du catalogue (section « Personnalisation (jetons) », exemple
+// « Menu teinté ») ; classes en anglais. Uniquement des jetons (`mat.sidenav-overrides`) posés par l'élément public
+// `mat-sidenav-container` et une classe du projet, lus par le menu qu'il contient : aucun sélecteur sur les classes
+// internes de Material (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="primary | secondary | tertiary | error | success | info | warning"` sur `mat-sidenav-container`.
+//             Le défaut de Material est neutre (fond `surface`, texte `on-surface-variant`) : un menu sans classe garde ce
+//             rendu, `primary` reçoit donc sa classe.
+//   Ce qui se colore : le panneau du menu, fond et texte ensemble (`container-background-color`,
+//             `container-text-color`) ; ni le contenu principal, ni le séparateur, ni le fond assombri.
+//   Rôles : les sept en conteneur (`*-container` / `on-*-container`), comme la page ; `success`, `info` et `warning`
+//             lisent `--app-color-*`.
+//   Largeur, forme, relief : aucune surcharge.
+//
+// Portée : thèmes du design system uniquement (styles.scss), comme button.scss ; sous une palette Material (`azur`…),
+// les classes n'ont aucun effet.
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôles de couleur : fond, texte. Les quatre premiers viennent du thème Material (--mat-sys-*), les trois derniers des
+// familles du design system (--app-color-*).
+$roles: (
+  primary: (var(--mat-sys-primary-container), var(--mat-sys-on-primary-container)),
+  secondary: (var(--mat-sys-secondary-container), var(--mat-sys-on-secondary-container)),
+  tertiary: (var(--mat-sys-tertiary-container), var(--mat-sys-on-tertiary-container)),
+  error: (var(--mat-sys-error-container), var(--mat-sys-on-error-container)),
+  success: (var(--app-color-success-container), var(--app-color-on-success-container)),
+  info: (var(--app-color-info-container), var(--app-color-on-info-container)),
+  warning: (var(--app-color-warning-container), var(--app-color-on-warning-container)),
+);
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les menus hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      mat-sidenav-container.#{$name} {
+        @include mat.sidenav-overrides(
+          (
+            container-background-color: list.nth($colors, 1),
+            container-text-color: list.nth($colors, 2),
+          )
+        );
+      }
+    }
+  }
+}

@@ -12,6 +12,36 @@
 @use './styles/material-angular/slide-toggle' as material-slide-toggle;
 @use './styles/material-angular/badge' as material-badge;
 @use './styles/material-angular/progress-bar' as material-progress-bar;
+@use './styles/material-angular/progress-spinner' as material-progress-spinner;
+@use './styles/material-angular/radio' as material-radio;
+@use './styles/material-angular/button-toggle' as material-button-toggle;
+@use './styles/material-angular/icon' as material-icon;
+@use './styles/material-angular/form-field' as material-form-field;
+@use './styles/material-angular/slider' as material-slider;
+@use './styles/material-angular/chips' as material-chips;
+@use './styles/material-angular/tabs' as material-tabs;
+@use './styles/material-angular/card' as material-card;
+@use './styles/material-angular/divider' as material-divider;
+@use './styles/material-angular/toolbar' as material-toolbar;
+@use './styles/material-angular/list' as material-list;
+@use './styles/material-angular/stepper' as material-stepper;
+@use './styles/material-angular/table' as material-table;
+@use './styles/material-angular/sort' as material-sort;
+@use './styles/material-angular/ripple' as material-ripple;
+@use './styles/material-angular/snack-bar' as material-snack-bar;
+@use './styles/material-angular/tooltip' as material-tooltip;
+@use './styles/material-angular/dialog' as material-dialog;
+@use './styles/material-angular/bottom-sheet' as material-bottom-sheet;
+@use './styles/material-angular/menu' as material-menu;
+@use './styles/material-angular/option' as material-option;
+@use './styles/material-angular/select' as material-select;
+@use './styles/material-angular/autocomplete' as material-autocomplete;
+@use './styles/material-angular/datepicker' as material-datepicker;
+@use './styles/material-angular/sidenav' as material-sidenav;
+@use './styles/material-angular/expansion' as material-expansion;
+@use './styles/material-angular/tree' as material-tree;
+@use './styles/material-angular/paginator' as material-paginator;
+@use './styles/material-angular/timepicker' as material-timepicker;
 
 $themes: (
   "azur": (
@@ -91,6 +121,36 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-slide-toggle.theme();
   @include material-badge.theme();
   @include material-progress-bar.theme();
+  @include material-progress-spinner.theme();
+  @include material-radio.theme();
+  @include material-button-toggle.theme();
+  @include material-icon.theme();
+  @include material-form-field.theme();
+  @include material-slider.theme();
+  @include material-chips.theme();
+  @include material-tabs.theme();
+  @include material-card.theme();
+  @include material-divider.theme();
+  @include material-toolbar.theme();
+  @include material-list.theme();
+  @include material-stepper.theme();
+  @include material-table.theme();
+  @include material-sort.theme();
+  @include material-ripple.theme();
+  @include material-snack-bar.theme();
+  @include material-tooltip.theme();
+  @include material-dialog.theme();
+  @include material-bottom-sheet.theme();
+  @include material-menu.theme();
+  @include material-option.theme();
+  @include material-select.theme();
+  @include material-autocomplete.theme();
+  @include material-datepicker.theme();
+  @include material-sidenav.theme();
+  @include material-expansion.theme();
+  @include material-tree.theme();
+  @include material-paginator.theme();
+  @include material-timepicker.theme();
 }
 
 @for $i from 0 through 4 {

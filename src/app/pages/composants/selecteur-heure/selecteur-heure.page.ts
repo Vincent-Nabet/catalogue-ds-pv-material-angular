@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatTimepicker, MatTimepickerInput, MatTimepickerToggle } from '@angular/material/timepicker';
+import { DATES_FR } from '../../../core/i18n/dates-fr';
 import { injectColorFamilies } from '../../../core/tokens/color-families';
 import { ColorFamilyScope } from '../../../shared/color-family-scope/color-family-scope';
 import { OverlayFamily } from '../../../shared/color-family-scope/overlay-family';
@@ -12,44 +13,44 @@ const SNIPPETS = {
   simple: `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker />
 </mat-form-field>`,
   intervalle: `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" />
   <mat-hint>Pas de 15 minutes</mat-hint>
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker interval="15m" />
 </mat-form-field>`,
   desactive: `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" disabled />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker />
 </mat-form-field>`,
   bornes: `<mat-form-field>
   <mat-label>Heure (8 h – 18 h)</mat-label>
   <input matInput [matTimepicker]="picker" matTimepickerMin="08:00" matTimepickerMax="18:00" />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker />
 </mat-form-field>`,
   heure: `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker interval="1h" />
 </mat-form-field>`,
   ouvertureBouton: `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" [matTimepickerOpenOnClick]="false" />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker />
 </mat-form-field>`,
   panneauTertiaire: `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" [value]="heureChoisie" />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker panelClass="perso-heure-tertiaire" />
 </mat-form-field>
 
@@ -75,7 +76,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
   panneauSureleve: `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker panelClass="perso-heure-sureleve" />
 </mat-form-field>
 
@@ -99,7 +100,7 @@ function customSnippet(id: string): string {
   return `<mat-form-field>
   <mat-label>Heure</mat-label>
   <input matInput [matTimepicker]="picker" [value]="heureChoisie" />
-  <mat-timepicker-toggle matIconSuffix [for]="picker" />
+  <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
   <mat-timepicker #picker panelClass="perso-heure-${id}" />
 </mat-form-field>
 
@@ -138,6 +139,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
     SpecimenSection,
     ColorFamilyScope,
   ],
+  providers: [DATES_FR],
   template: `
     <h1>Sélecteur d’heure</h1>
     <app-composant-ref />
@@ -147,7 +149,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
         <mat-form-field>
           <mat-label>Heure</mat-label>
           <input matInput [matTimepicker]="picker" />
-          <mat-timepicker-toggle matIconSuffix [for]="picker" />
+          <mat-timepicker-toggle matIconSuffix [for]="picker" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #picker />
         </mat-form-field>
       </app-specimen>
@@ -156,7 +158,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
           <mat-label>Heure</mat-label>
           <input matInput [matTimepicker]="quart" />
           <mat-hint>Pas de 15 minutes</mat-hint>
-          <mat-timepicker-toggle matIconSuffix [for]="quart" />
+          <mat-timepicker-toggle matIconSuffix [for]="quart" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #quart interval="15m" />
         </mat-form-field>
       </app-specimen>
@@ -164,7 +166,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
         <mat-form-field>
           <mat-label>Heure</mat-label>
           <input matInput [matTimepicker]="inactif" disabled />
-          <mat-timepicker-toggle matIconSuffix [for]="inactif" />
+          <mat-timepicker-toggle matIconSuffix [for]="inactif" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #inactif />
         </mat-form-field>
       </app-specimen>
@@ -175,7 +177,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
         <mat-form-field>
           <mat-label>Heure (8 h – 18 h)</mat-label>
           <input matInput [matTimepicker]="borne" matTimepickerMin="08:00" matTimepickerMax="18:00" />
-          <mat-timepicker-toggle matIconSuffix [for]="borne" />
+          <mat-timepicker-toggle matIconSuffix [for]="borne" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #borne />
         </mat-form-field>
       </app-specimen>
@@ -183,7 +185,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
         <mat-form-field>
           <mat-label>Heure</mat-label>
           <input matInput [matTimepicker]="heure" />
-          <mat-timepicker-toggle matIconSuffix [for]="heure" />
+          <mat-timepicker-toggle matIconSuffix [for]="heure" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #heure interval="1h" />
         </mat-form-field>
       </app-specimen>
@@ -191,7 +193,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
         <mat-form-field>
           <mat-label>Heure</mat-label>
           <input matInput [matTimepicker]="bouton" [matTimepickerOpenOnClick]="false" />
-          <mat-timepicker-toggle matIconSuffix [for]="bouton" />
+          <mat-timepicker-toggle matIconSuffix [for]="bouton" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #bouton />
         </mat-form-field>
       </app-specimen>
@@ -205,7 +207,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
         <mat-form-field>
           <mat-label>Heure</mat-label>
           <input matInput [matTimepicker]="tertiaire" [value]="heureChoisie" />
-          <mat-timepicker-toggle matIconSuffix [for]="tertiaire" />
+          <mat-timepicker-toggle matIconSuffix [for]="tertiaire" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #tertiaire panelClass="perso-heure-tertiaire" />
         </mat-form-field>
       </app-specimen>
@@ -213,7 +215,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
         <mat-form-field>
           <mat-label>Heure</mat-label>
           <input matInput [matTimepicker]="sureleve" />
-          <mat-timepicker-toggle matIconSuffix [for]="sureleve" />
+          <mat-timepicker-toggle matIconSuffix [for]="sureleve" aria-label="Ouvrir la liste des heures" />
           <mat-timepicker #sureleve panelClass="perso-heure-sureleve" />
         </mat-form-field>
       </app-specimen>
@@ -230,7 +232,7 @@ heureChoisie = new Date(2026, 9, 15, 9, 30);
               <mat-form-field>
                 <mat-label>Heure {{ family.label }}</mat-label>
                 <input matInput [matTimepicker]="heureFamille" [value]="heureChoisie" />
-                <mat-timepicker-toggle matIconSuffix [for]="heureFamille" />
+                <mat-timepicker-toggle matIconSuffix [for]="heureFamille" aria-label="Ouvrir la liste des heures" />
                 <mat-timepicker #heureFamille panelClass="perso-heure-famille" (opened)="overlayFamily.apply(family.id)" />
               </mat-form-field>
             </span>

@@ -52,6 +52,7 @@ Thumbs.db
 
 *storybook.log
 storybook-static
+.storybook/storybook.lock
 
 # Réglages locaux de Claude Code
 .claude/settings.local.json

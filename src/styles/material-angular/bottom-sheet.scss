@@ -1,0 +1,63 @@
+// Couleurs de la feuille du bas Angular Material pour le design system (#69).
+// Source de vérité : la page /composants/feuille-du-bas du catalogue (exemple « Teinte tertiaire », classe locale
+// `perso-feuille-tertiaire`) ; classes en anglais. Uniquement des jetons (`mat.bottom-sheet-overrides`,
+// `mat.list-overrides`) posés par l'élément public `mat-bottom-sheet-container` et une classe du projet : aucun sélecteur
+// sur les classes internes (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `panelClass: 'primary' | 'secondary' | 'tertiary' | 'error' | 'success' | 'info' | 'warning'` dans la
+//             configuration de `MatBottomSheet.open()`. Sans classe : rendu de Material (`surface-container-low`, texte
+//             `on-surface`), qui n'est aucune des sept.
+//   Ce qui se colore : le fond (conteneur du rôle) et le texte (texte sur conteneur), y compris le texte et l'icône de
+//             tête des éléments d'une liste contenue dans la feuille : la liste a ses propres jetons (`on-surface`,
+//             `on-surface-variant`), pensés pour un fond `surface`, et ne suivrait pas la couleur de la feuille.
+//   Taille, forme, relief : aucune surcharge.
+//
+// Material pose la classe de `panelClass` sur le panneau de la surcouche, parent direct de `mat-bottom-sheet-container` :
+// les jetons, des variables CSS, sont posés sur la feuille et hérités par son contenu. La surcouche est sous `<body>` : la
+// règle doit rester globale (styles.scss). Dans les `styles` d'un composant, elle ne l'atteindrait pas.
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôle de couleur : conteneur, texte sur conteneur. Les quatre premiers viennent du thème Material (--mat-sys-*), les
+// trois derniers des familles du design system (--app-color-*).
+$roles: (
+  primary: (var(--mat-sys-primary-container), var(--mat-sys-on-primary-container)),
+  secondary: (var(--mat-sys-secondary-container), var(--mat-sys-on-secondary-container)),
+  tertiary: (var(--mat-sys-tertiary-container), var(--mat-sys-on-tertiary-container)),
+  error: (var(--mat-sys-error-container), var(--mat-sys-on-error-container)),
+  success: (var(--app-color-success-container), var(--app-color-on-success-container)),
+  info: (var(--app-color-info-container), var(--app-color-on-info-container)),
+  warning: (var(--app-color-warning-container), var(--app-color-on-warning-container)),
+);
+
+@mixin -colors($container, $on-container) {
+  @include mat.bottom-sheet-overrides(
+    (
+      container-background-color: $container,
+      container-text-color: $on-container,
+    )
+  );
+  // Une liste qui a sa propre classe de couleur la garde : ses jetons sont posés plus près de ses éléments.
+  @include mat.list-overrides(
+    (
+      list-item-label-text-color: $on-container,
+      list-item-hover-label-text-color: $on-container,
+      list-item-focus-label-text-color: $on-container,
+      list-item-leading-icon-color: $on-container,
+      list-item-hover-leading-icon-color: $on-container,
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les feuilles du bas hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      .#{$name} > mat-bottom-sheet-container {
+        @include -colors(list.nth($colors, 1), list.nth($colors, 2));
+      }
+    }
+  }
+}

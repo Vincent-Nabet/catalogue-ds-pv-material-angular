@@ -1,0 +1,61 @@
+// Couleurs du bouton radio Angular Material pour le design system.
+// Source de vérité : la page /composants/bouton-radio du catalogue (section « Rôles de couleur », mixin `roles.radio()` de
+// _roles.scss) ; classes en anglais. Uniquement des jetons (`mat.radio-overrides`) posés par les éléments publics
+// `mat-radio-button` et `mat-radio-group` et une classe du projet : aucun sélecteur sur les classes internes de Material
+// (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="secondary | tertiary | error | success | info | warning"` sur `mat-radio-button` ou sur
+//             `mat-radio-group` (les jetons sont des variables CSS : posés sur le groupe, ils s'appliquent à ses boutons).
+//             `primary` est le défaut de Material (aucune classe).
+//   Disposition : `class="vertical"` sur `mat-radio-group` empile les boutons en colonne (classe locale `colonne` de la page,
+//             sans style en ligne) ; elle se combine avec la couleur (`class="secondary vertical"`). Horizontal : aucune classe.
+//   Ce qui se colore : seul le bouton coché (cercle extérieur, point central, ondulation et halo d'état) ; décoché et
+//             désactivé gardent le rendu du thème.
+//
+// Mêmes jetons que `roles.radio()`, qui ne couvre que `secondary`, `tertiary`, `error` et `custom` (il lit `--mat-sys-*`) :
+// les rôles `success`, `info` et `warning` lisent `--app-color-*`, d'où ce mixin local sur la table `$roles`.
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôle de couleur : couleur du bouton coché. Les trois premiers viennent du thème Material (--mat-sys-*), les trois
+// derniers des familles du design system (--app-color-*).
+$roles: (
+  secondary: var(--mat-sys-secondary),
+  tertiary: var(--mat-sys-tertiary),
+  error: var(--mat-sys-error),
+  success: var(--app-color-success),
+  info: var(--app-color-info),
+  warning: var(--app-color-warning),
+);
+
+@mixin -selected($fill) {
+  @include mat.radio-overrides(
+    (
+      selected-icon-color: $fill,
+      selected-hover-icon-color: $fill,
+      selected-focus-icon-color: $fill,
+      selected-pressed-icon-color: $fill,
+      checked-ripple-color: $fill,
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les boutons radio hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $fill in $roles {
+      mat-radio-button.#{$name},
+      mat-radio-group.#{$name} {
+        @include -selected($fill);
+      }
+    }
+
+    // Boutons en colonne : propriétés standard sur l'élément public, sans classe interne.
+    mat-radio-group.vertical {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}

@@ -1,0 +1,53 @@
+// Couleurs des chips Angular Material pour le design system.
+// Source de vérité : la page /composants/chips du catalogue (section « Personnalisation (jetons) », exemple « Rôles de
+// couleur (sélection) », mixin `roles.chips()` de _roles.scss) ; classes en anglais. Uniquement des jetons
+// (`mat.chips-overrides`) posés par l'élément public `mat-chip-option` et une classe du projet : aucun sélecteur sur les
+// classes internes de Material (voir .claude/rules/material-angular-selecteurs.md).
+//
+//   Couleur : `class="primary | tertiary | error | success | info | warning"` sur chaque `mat-chip-option`.
+//             `secondary` est le défaut de Material (`secondary-container` / `on-secondary-container` : aucune classe).
+//   Ce qui se colore : l'état sélectionné d'un `mat-chip-option` seulement (fond du conteneur, texte du libellé, calques de
+//             survol et de focus). Un chip non sélectionné, un chip informatif (`mat-chip`) et un chip désactivé gardent
+//             le rendu du thème.
+//
+// Mêmes jetons que `roles.chips()`, qui ne couvre que `primary`, `secondary`, `tertiary`, `error` et `custom` (il lit
+// `--mat-sys-*`) : les rôles `success`, `info` et `warning` lisent `--app-color-*`, d'où ce mixin local sur la table `$roles`.
+// Portée : thèmes du design system uniquement (styles.scss), comme button.scss ; sous une palette Material (`azur`…),
+// les classes n'ont aucun effet.
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+// Rôles de couleur : conteneur, texte sur conteneur. Les trois premiers viennent du thème Material (--mat-sys-*), les
+// trois derniers des familles du design system (--app-color-*).
+$roles: (
+  primary: (var(--mat-sys-primary-container), var(--mat-sys-on-primary-container)),
+  tertiary: (var(--mat-sys-tertiary-container), var(--mat-sys-on-tertiary-container)),
+  error: (var(--mat-sys-error-container), var(--mat-sys-on-error-container)),
+  success: (var(--app-color-success-container), var(--app-color-on-success-container)),
+  info: (var(--app-color-info-container), var(--app-color-on-info-container)),
+  warning: (var(--app-color-warning-container), var(--app-color-on-warning-container)),
+);
+
+@mixin -selected($container, $on-container) {
+  @include mat.chips-overrides(
+    (
+      elevated-selected-container-color: $container,
+      selected-label-text-color: $on-container,
+      selected-hover-state-layer-color: $on-container,
+      selected-focus-state-layer-color: $on-container,
+    )
+  );
+}
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss) : ni les thèmes Material prédéfinis
+/// ni les chips hors de ces thèmes ne sont touchés.
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $colors in $roles {
+      mat-chip-option.#{$name} {
+        @include -selected(list.nth($colors, 1), list.nth($colors, 2));
+      }
+    }
+  }
+}

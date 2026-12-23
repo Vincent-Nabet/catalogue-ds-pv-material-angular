@@ -1,0 +1,41 @@
+// Couleurs du sélecteur d'heure Angular Material pour le design system (#56).
+// Source de vérité : la page /composants/selecteur-heure du catalogue (exemple « Panneau tertiaire »).
+//
+//   Couleur : `panelClass="primary | secondary | tertiary | error | success | info | warning"` sur `mat-timepicker`.
+//             Sans classe : rendu de Material (`surface-container`), qui n'est aucune des sept.
+//   Ce qui se colore : ici le fond du panneau (conteneur du rôle) ; les options (texte, survol, focus, sélection) sont
+//             dans `option.scss`. Le champ et le bouton d'ouverture ne sont pas colorés (voir `form-field.scss`).
+//
+// Material pose `panelClass` sur la boîte de la surcouche, qui n'a ni élément ni attribut public, et non sur le panneau :
+// le sélecteur est donc la classe du projet, parent direct du panneau (rôle ARIA public `listbox` d'un `div`). Aucun
+// sélecteur sur les classes internes (voir .claude/rules/material-angular-selecteurs.md).
+// Le panneau est rendu dans une surcouche : la règle doit rester globale (styles.scss).
+@use '@angular/material' as mat;
+
+// Rôle de couleur : fond conteneur. Les quatre premiers viennent du thème Material (--mat-sys-*), les trois derniers des
+// familles du design system (--app-color-*).
+$roles: (
+  primary: var(--mat-sys-primary-container),
+  secondary: var(--mat-sys-secondary-container),
+  tertiary: var(--mat-sys-tertiary-container),
+  error: var(--mat-sys-error-container),
+  success: var(--app-color-success-container),
+  info: var(--app-color-info-container),
+  warning: var(--app-color-warning-container),
+);
+
+/// À inclure dans le bloc des thèmes du design system (styles.scss).
+@mixin theme() {
+  // Dans la couche `material-angular` : une surcharge locale hors couche (classe de page…) garde la main.
+  @layer material-angular {
+    @each $name, $container in $roles {
+      .#{$name} > div[role='listbox'] {
+        @include mat.timepicker-overrides(
+          (
+            container-background-color: $container,
+          )
+        );
+      }
+    }
+  }
+}
