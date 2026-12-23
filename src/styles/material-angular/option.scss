@@ -1,9 +1,11 @@
-// Couleurs des options d'un panneau de liste (`mat-option`) pour le design system, communes à la liste déroulante (#51)
-// et à l'autocomplétion (#50). Le fond du panneau est posé par `select.scss` et `autocomplete.scss`.
+// Couleurs des options d'un panneau de liste (`mat-option`) pour le design system, communes à la liste déroulante (#51),
+// à l'autocomplétion (#50) et au sélecteur d'heure (#56). Le fond du panneau est posé par `select.scss`,
+// `autocomplete.scss` et `timepicker.scss`.
 // Source de vérité : la page /composants/liste-deroulante, exemple « Panneau et options secondaires ».
 // Uniquement des jetons (`mat.option-overrides`), posés sur le panneau (rôle ARIA public `listbox` d'un `div`, ce qui
 // écarte `mat-selection-list` et `mat-chip-listbox`) et une classe du projet :
-// `class="secondary"` sur `mat-autocomplete`, `panelClass="secondary"` sur `mat-select`.
+// `class="secondary"` sur `mat-autocomplete`, `panelClass="secondary"` sur `mat-select`. Sur `mat-timepicker`,
+// `panelClass="secondary"` pose la classe sur le parent direct du panneau, et non sur le panneau (voir `timepicker.scss`).
 //   Texte, survol et focus : `on-<rôle>-container` ; option sélectionnée : `<rôle>` et `on-<rôle>`.
 // Portée : thèmes du design system uniquement (styles.scss).
 @use 'sass:list';
@@ -30,7 +32,8 @@ $roles: ();
 @mixin theme() {
   @layer material-angular {
     @each $name, $text, $color, $on-color in $roles {
-      div[role='listbox'].#{$name} {
+      div[role='listbox'].#{$name},
+      .#{$name} > div[role='listbox'] {
         @include mat.option-overrides(
           (
             label-text-color: $text,
@@ -44,7 +47,8 @@ $roles: ();
       // Choix simple : à l'ouverture, l'option choisie est aussi l'option active, et Material remplace alors son fond
       // plein par le calque de focus en gardant la coche en `on-<rôle>` (invisible sur un fond pâle). Ses calques de
       // survol et de focus reprennent donc la couleur pleine, et son texte `on-<rôle>`.
-      div[role='listbox'].#{$name}:not([aria-multiselectable='true']) mat-option[aria-selected='true'] {
+      div[role='listbox'].#{$name}:not([aria-multiselectable='true']) mat-option[aria-selected='true'],
+      .#{$name} > div[role='listbox']:not([aria-multiselectable='true']) mat-option[aria-selected='true'] {
         @include mat.option-overrides(
           (
             label-text-color: $on-color,

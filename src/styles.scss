@@ -41,6 +41,7 @@
 @use './styles/material-angular/expansion' as material-expansion;
 @use './styles/material-angular/tree' as material-tree;
 @use './styles/material-angular/paginator' as material-paginator;
+@use './styles/material-angular/timepicker' as material-timepicker;
 
 $themes: (
   "azur": (
@@ -149,6 +150,7 @@ $selecteurs-themes-app: 'html.theme-importe';
   @include material-expansion.theme();
   @include material-tree.theme();
   @include material-paginator.theme();
+  @include material-timepicker.theme();
 }
 
 @for $i from 0 through 4 {
